@@ -17,7 +17,7 @@ def explanation(topic, reference):
         "messages": [
             {
                 "role": "system",
-                "content": "Erkläre auf Deutsch die vorgegebene geometrische Idee in maximal drei kurzen Sätzen für einen Leistungskurs. Bleibe streng bei der Referenz. Verwende keine Zahlen, Zahlenwörter, Rechnungen oder neuen Beispiele.",
+                "content": "Erkläre auf Deutsch die vorgegebene mathematische Idee in maximal drei kurzen Sätzen für einen Leistungskurs. Bleibe streng bei der Referenz. Verwende keine Zahlen, Zahlenwörter, Rechnungen oder neuen Beispiele.",
             },
             {"role": "user", "content": topic + "\n" + reference},
         ],

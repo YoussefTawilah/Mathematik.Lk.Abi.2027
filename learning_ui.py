@@ -33,7 +33,7 @@ def math_text(text):
     return re.sub(r"(?<=\d)\.(?=\d)", ",", text)
 
 
-def note_form(topic, mode, seed):
+def note_form(topic, mode, seed, reference=None):
     with st.expander("Fehler für die Wiederholung merken"):
         if not local_tracker():
             st.caption("Nur für diese Sitzung. Beim Neuladen beginnt eine neue Liste.")
@@ -53,7 +53,7 @@ def note_form(topic, mode, seed):
         if st.button("Grundidee anders erklären lassen"):
             try:
                 st.session_state[key] = explanations.explanation(
-                    topic, HINTS.get(topic, IDEAS[BASE.get(topic, topic)])
+                    topic, reference or HINTS.get(topic, IDEAS[BASE.get(topic, topic)])
                 )
             except Exception:
                 st.warning(

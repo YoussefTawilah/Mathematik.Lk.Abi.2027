@@ -13,6 +13,7 @@ def style_scene(fig, revision):
         np.column_stack((trace.x, trace.y, trace.z)).astype(float)
         for trace in fig.data
     ])
+    coords = np.vstack([coords, np.zeros(3)])
     widths = np.ptp(coords, axis=0)
     span = max(float(max(widths)), 1.0)
     center = (coords.min(axis=0) + coords.max(axis=0)) / 2
@@ -25,7 +26,7 @@ def style_scene(fig, revision):
             title=axis, range=[center[i]-.57*span, center[i]+.57*span],
             showbackground=False, backgroundcolor=["#e8eff5","#eef4f3","#dde9ed"][i],
             gridcolor="white", zerolinecolor="#76858b", color="#334e57",
-            nticks=5, showspikes=False,
+            tick0=0, dtick=max(1,int(np.ceil(span/6))), showspikes=False,
         )
     fig.update_layout(scene=scene, height=510, uirevision=revision,
                       margin=dict(l=0,r=0,t=8,b=0))
@@ -34,6 +35,7 @@ def style_scene(fig, revision):
 
 def show(fig,revision,flat=False):
     if flat:
+        integer_axes(fig)
         st.plotly_chart(fig,width="stretch",key="flat:"+revision,
                         config=dict(displayModeBar=True,displaylogo=False,scrollZoom=True))
         st.caption("Draufsicht · Mausrad zum Zoomen")
@@ -66,8 +68,18 @@ def show(fig,revision,flat=False):
                 data["mode"]="markers"
         traces.append(data)
     xyz=np.concatenate([t["points"] for t in traces])
+    xyz=np.vstack([xyz,np.zeros(3)])
     center=(xyz.max(axis=0)+xyz.min(axis=0))/2
     span=max(1.0,float(np.ptp(xyz,axis=0).max()))
     orbit_canvas(traces=traces,center=center.tolist(),span=span,revision=revision,
                  key="orbit:"+revision,default=None)
     st.caption("Ziehen zum Drehen · Mausrad zum Zoomen · Helle gestrichelte Kanten liegen hinter einer Fläche")
+
+def integer_axes(fig):
+    for axis, update in (("x", fig.update_xaxes), ("y", fig.update_yaxes)):
+        values = [float(v) for trace in fig.data for v in getattr(trace, axis) if v is not None and np.isfinite(v)]
+        lo, hi = min([0, *values]), max([0, *values])
+        step = max(1, int(np.ceil((hi-lo)/8)))
+        pad = max(.08*(hi-lo), .2)
+        update(range=[lo-pad, hi+pad], tick0=0, dtick=step, tickformat="d",
+               zeroline=True, zerolinewidth=2, zerolinecolor="#647786")

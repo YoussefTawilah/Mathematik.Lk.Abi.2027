@@ -1,4 +1,8 @@
-# Mathe-LK Sachsen-Anhalt · Analytische Geometrie
+# Mathe-LK Sachsen-Anhalt · Abitur 2027
+
+## Analysis und Stochastik
+
+Wähle in „Themengebiet oder Training“ das Fachgebiet, im nächsten Feld den Kompetenzschwerpunkt und darunter die Teilkompetenz. Grundlage für die Kurse ist der Fachlehrplan Mathematik Gymnasium Sachsen-Anhalt (2022), erhöhtes Anforderungsniveau, Seiten 65–67 und 69–70. Die Kapitel „Grundlagen“, „Geraden und Ebenen“ und „Kreise“ sowie das bisherige Prüfungstraining gehören zur analytischen Geometrie. Die Grafiken nutzen ganzzahlige Skalen. Wahrscheinlichkeiten werden im Histogramm in Prozent dargestellt.
 
 ## Start unter Windows
 

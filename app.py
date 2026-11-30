@@ -4,6 +4,8 @@ import streamlit as st
 import sympy as sp
 
 from learning_ui import EXAM, lesson, note_form, tracker, render_exercise
+from oberstufe import PLAN as COURSE_PLAN
+from course_ui import course_lesson
 from catalog import ACTIVE, GROUPS
 from curriculum import PLAN, BASE, location
 from view3d import show
@@ -15,13 +17,17 @@ def coords(v):
     return r"\left(" + r"\mid ".join(sp.latex(a) for a in v) + r"\right)"
 
 
-st.set_page_config(page_title="Mathe-LK · Raumgeometrie", layout="wide")
-st.sidebar.title("Analytische Geometrie")
+st.set_page_config(page_title="Mathe-LK · Abitur 2027", layout="wide")
+st.sidebar.title("Mathe-LK · Abitur 2027")
 TRACKER = "Fehler-Tracker"
 if "retry" in st.session_state:
     topic, mode, seed = st.session_state.pop("retry")
     if topic == EXAM:
         group = EXAM
+    elif any(topic in leaves for units in COURSE_PLAN.values() for leaves in units.values()):
+        group, unit = next((g, u) for g, units in COURSE_PLAN.items() for u, leaves in units.items() if topic in leaves)
+        st.session_state[f"unit:{group}"] = unit
+        st.session_state[f"topic:{group}:{unit}"] = topic
     else:
         group, unit = location(topic)
         st.session_state[f"unit:{group}"] = unit
@@ -37,7 +43,7 @@ if "retry" in st.session_state:
 
 st.session_state.setdefault("group", "Geraden und Ebenen")
 group = st.sidebar.selectbox(
-    "Themengebiet oder Training", [*GROUPS, EXAM, TRACKER], key="group"
+    "Themengebiet oder Training", [*COURSE_PLAN, *GROUPS, EXAM, TRACKER], key="group"
 )
 st.sidebar.markdown(
     "[Fachlehrplan Sachsen-Anhalt · 2022](https://www.bildung-lsa.de/files/b45de329c361a40a2f0a7211902d5815/FLP_Mathe_Gym_010822_swd.pdf)"
@@ -51,6 +57,9 @@ if group == EXAM:
         "Hilfsmittelfrei übst du eine kurze Aufgabe mit 5 BE. Mit Hilfsmitteln bearbeitest du eine zusammenhängende Modellaufgabe mit 20 BE."
     )
     lesson(EXAM)
+    st.stop()
+if group in COURSE_PLAN:
+    course_lesson(group)
     st.stop()
 units = PLAN[group]
 unit_key = f"unit:{group}"

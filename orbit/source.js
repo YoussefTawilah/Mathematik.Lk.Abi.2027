@@ -71,19 +71,21 @@ function label(group,text,position,size=.105,offset=false){
   sprite.scale.set(size*c.width/c.height,size,1);group.add(sprite);
 }
 function axes(group){
-  // Feste Bezugsecken und Linien: Der Rahmen wechselt beim Drehen nie die Seite.
-  const origin=new T.Vector3(-1.09,-1.09,-1.09);
+  const origin=vec([0,0,0]);
+  const step=Math.max(1,Math.ceil(span/6));
+  label(group,"0",origin,.09,true);
   for(let i=0;i<3;i++){
-    const end=origin.clone();end.setComponent(i,1.13);
-    line(group,[origin,end],"#84939b");
-    for(let step=0;step<5;step++){
-      const t=-1+step*.5,p=origin.clone();p.setComponent(i,t);
-      const tick=p.clone();tick.setComponent((i+1)%3,-1.14);line(group,[p,tick],"#89969b");
-      const val=mid.getComponent(i)+t*span/2;
-      const pos=tick.clone();pos.setComponent((i+1)%3,-1.22);
-      if(step!==0||i===2)label(group,Number(val.toFixed(2)).toLocaleString("de-DE"),pos,.087);
+    const start=origin.clone(), end=origin.clone();
+    start.setComponent(i,-1.1);end.setComponent(i,1.1);
+    line(group,[start,end],"#526977");
+    const center=mid.getComponent(i);
+    for(let value=Math.ceil((center-span/2)/step)*step;value<=center+span/2;value+=step){
+      if(value===0)continue;
+      const p=origin.clone();p.setComponent(i,(value-center)*2/span);
+      const tick=p.clone();tick.setComponent((i+1)%3,tick.getComponent((i+1)%3)-.04);
+      line(group,[p,tick],"#526977");label(group,String(value),tick,.09,true);
     }
-    end.setComponent(i,1.22);label(group,["x","y","z"][i],end);
+    label(group,["x","y","z"][i],end,.12,true);
   }
 }
 function surface(group,data,vertices,layer){
