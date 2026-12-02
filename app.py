@@ -20,7 +20,7 @@ def coords(v):
 st.set_page_config(page_title="Mathe-LK · Abitur 2027", layout="wide")
 st.sidebar.title("Mathe-LK · Abitur 2027")
 TRACKER = "Fehler-Tracker"
-from syllabus import OUTLINE, LABELS, TARGET, EXPLANATIONS
+from syllabus import OUTLINE, LABELS, TARGET, BUNDLES
 from teilgebiete import build as build_special
 from oberstufe import analysis, statistics
 
@@ -33,9 +33,10 @@ if "retry" in st.session_state:
     saved, mode, seed = st.session_state.pop("retry")
     number = next((n for n in TARGET if LABELS[n] == saved), None)
     if number:
-        group, section, _ = number.split(".")
-        unit = f"{group}.{section}"
-        st.session_state.update(page="Inhaltsverzeichnis", group=group, **{f"unit:{group}":unit, f"leaf:{unit}":number})
+        unit = next(k for k, (_, goals, _) in BUNDLES.items() if number in goals)
+        group = unit.split(".")[0]
+        st.session_state.update(page="Inhaltsverzeichnis", group=group,
+                                **{f"bundle:{group}":unit, f"goal:{unit}":number})
     else:
         st.session_state.update(page=TOOLS, extra=saved)
     st.session_state["mode"] = mode
@@ -56,20 +57,26 @@ if page == TOOLS:
         st.stop()
 else:
     group = st.sidebar.selectbox("Fachgebiet", list(OUTLINE), format_func=LABELS.get,key="group")
-    unit = st.sidebar.selectbox("Kapitel", list(OUTLINE[group]), format_func=LABELS.get,key=f"unit:{group}")
-    number = st.sidebar.radio("Teilgebiet", OUTLINE[group][unit], format_func=LABELS.get,key=f"leaf:{unit}")
+    units = [key for key in BUNDLES if key.startswith(group + ".")]
+    unit = st.sidebar.selectbox("Thema", units, format_func=lambda k: BUNDLES[k][0], key=f"bundle:{group}")
+    heading, goals, explanation = BUNDLES[unit]
+    st.title(heading)
+    with st.expander("Erklärung und Rechenbeispiel"):
+        st.markdown(explanation)
+    number = goals[0]
+    if len(goals) > 1:
+        number = st.selectbox("Lernziel zum Üben", goals,
+                              format_func=lambda k: LABELS[k].split(" ", 1)[1], key=f"goal:{unit}")
     topic, title = TARGET[number], LABELS[number]
-    st.caption(f"{LABELS[group]} · {LABELS[unit]}")
-    with st.expander("Erklärung zum Teilgebiet"):
-        st.markdown(EXPLANATIONS[number])
     if number=="2.1.7":
-        topic = st.radio("Objekt", ["Gerade zeichnen","Ebene zeichnen"], horizontal=True)
+        topic = "Gerade zeichnen" if unit=="2.2" else "Ebene zeichnen"
     if topic == number or topic in legacy:
         generator = build_special if topic==number else analysis if group=="1" else statistics
         course_lesson(LABELS[group].split(" ",1)[1], title,
-                      lambda _, mode, seed: generator(topic,mode,seed), title)
+                      lambda _, mode, seed: generator(topic,mode,seed), show_title=False)
         st.stop()
-st.title(title)
+if page == TOOLS:
+    st.title(title)
 if topic != ACTIVE:
     lesson(topic)
     st.stop()

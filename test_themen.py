@@ -64,3 +64,12 @@ def test_every_leaf_has_a_distinct_explanation():
     assert len(set(EXPLANATIONS.values())) == len(TARGET)
     for explanation in EXPLANATIONS.values():
         assert explanation.count("$") % 2 == 0
+
+
+def test_bundled_topics_cover_the_exercises():
+    from syllabus import BUNDLES
+    assert list(BUNDLES) == [f"{group}.{i}" for group, n in [(1,25),(2,14),(3,12)] for i in range(1,n+1)]
+    assert {goal for _,goals,_ in BUNDLES.values() for goal in goals} == set(TARGET)
+    for _, _, text in BUNDLES.values():
+        assert text.startswith("- ") and "\n- " in text
+        assert "**Kleines Rechenbeispiel**" in text and text.count("$") % 2 == 0

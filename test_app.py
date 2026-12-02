@@ -13,8 +13,7 @@ def test_learning_session():
         next(b for b in app.button if b.label == label).click().run()
 
     app.selectbox(key="group").select("2").run()
-    app.selectbox(key="unit:2").select("2.3").run()
-    app.radio(key="leaf:2.3").set_value("2.3.2").run()
+    app.selectbox(key="bundle:2").select("2.8").run()
     assert not revealed()
     press("Lösung anzeigen")
     assert revealed()
@@ -27,19 +26,18 @@ def test_learning_session():
     seed = app.session_state["seed_" + FREE]
     press("Neue Aufgabe")
     assert not revealed() and app.session_state["seed_" + FREE] != seed
-    app.selectbox(key="unit:2").select("2.4").run()
+    app.selectbox(key="bundle:2").select("2.11").run()
     assert not app.exception
-    assert app.title[0].value .startswith("2.4.1 ")
+    assert app.title[0].value.startswith("2.11 ")
 
 
 def test_distance_topics_are_directly_selectable():
     app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run()
-    from syllabus import LABELS
+    from syllabus import BUNDLES
     app.selectbox(key="group").select("2").run()
-    app.selectbox(key="unit:2").select("2.3").run()
-    for topic in ["2.3.2","2.3.3","2.3.4"]:
-        app.radio(key="leaf:2.3").set_value(topic).run()
-        assert app.title[0].value == LABELS[topic]
+    for topic in ["2.8","2.9","2.10"]:
+        app.selectbox(key="bundle:2").select(topic).run()
+        assert app.title[0].value == BUNDLES[topic][0]
         assert not app.exception
         assert all(h.value != "Lösungsweg" for h in app.subheader)
 

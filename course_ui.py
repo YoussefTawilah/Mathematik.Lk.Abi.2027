@@ -5,8 +5,9 @@ from transfer import new_seed
 from view3d import integer_axes
 
 
-def course_lesson(group, topic, build, title=None):
-    st.title(title or topic)
+def course_lesson(group, topic, build, show_title=True):
+    if show_title:
+        st.title(topic)
     mode = st.radio("Übungsbereich", [FREE, AID], horizontal=True, key="mode")
     sessions = st.session_state.setdefault("basics_sessions", {})
     key = (topic, mode)

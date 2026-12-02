@@ -2,7 +2,7 @@
 
 ## Inhaltsverzeichnis
 
-Die drei Fächer, 16 Kapitel und 120 Teilgebiete folgen den Abschnitten 1 bis 3 der Themenstruktur. Wähle Fach, Kapitel und Teilgebiet in der Seitenleiste. Unter „Weitere Übungen“ findest du auch das bisherige Prüfungstraining und die Grundlagen aus Klasse 10.
+Die drei Fächer enthalten 51 Themen aus den Abschnitten 1 bis 3 der gebündelten Themenstruktur. Wähle Fach und Thema in der Seitenleiste. Öffne die Erklärung mit Rechenbeispiel oder wähle ein Lernziel für die Übung. Unter „Weitere Übungen“ findest du auch das bisherige Prüfungstraining und die Grundlagen aus Klasse 10.
 
 ## Start unter Windows
 

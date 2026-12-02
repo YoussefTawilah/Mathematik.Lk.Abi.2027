@@ -57,3 +57,16 @@ def read_explanations():
 
 
 EXPLANATIONS = read_explanations()
+
+
+def read_bundles():
+    result = {}
+    source = Path(__file__).with_name("themen_buendel.md").read_text(encoding="utf-8")
+    for section in source.split("### ")[1:]:
+        heading, goals, content = section.split("\n", 2)
+        key = heading.split(" ", 1)[0]
+        result[key] = (heading, goals.split(), content.strip())
+    return result
+
+
+BUNDLES = read_bundles()
