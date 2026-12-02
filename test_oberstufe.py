@@ -49,7 +49,7 @@ def test_probability_bars(seed):
 
 def test_course_workflow():
     app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run()
-    for group in PLAN:
+    for group in ("1","3"):
         app.sidebar.selectbox[0].select(group).run()
         assert not app.exception
         next(b for b in app.button if b.label == "Lösung anzeigen").click().run()

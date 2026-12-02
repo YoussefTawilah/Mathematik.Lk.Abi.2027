@@ -130,7 +130,7 @@ def test_transfer_solutions(seed):
 def test_four_exam_formats():
     for mode in (FREE, AID):
         app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run()
-        app.sidebar.selectbox[0].select("Prüfungstraining").run()
+        app.radio(key="page").set_value("Weitere Übungen").run()
         app.radio(key="mode").set_value(mode).run()
         seen = set()
         for _ in range(4):
@@ -184,7 +184,7 @@ def test_old_saved_tasks(legacy, tmp_path, monkeypatch):
     seed = 101
     save(legacy, AID, seed, "Ansatz", "")
     app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run()
-    app.sidebar.selectbox[0].select("Fehler-Tracker").run()
+    app.radio(key="page").set_value("Fehler-Tracker").run()
     next(b for b in app.button if b.label == "Aufgabe erneut lösen").click().run()
     old = (
         circles

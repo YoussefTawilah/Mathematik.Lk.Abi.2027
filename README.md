@@ -1,8 +1,8 @@
 # Mathe-LK Sachsen-Anhalt · Abitur 2027
 
-## Analysis und Stochastik
+## Inhaltsverzeichnis
 
-Wähle in „Themengebiet oder Training“ das Fachgebiet, im nächsten Feld den Kompetenzschwerpunkt und darunter die Teilkompetenz. Grundlage für die Kurse ist der Fachlehrplan Mathematik Gymnasium Sachsen-Anhalt (2022), erhöhtes Anforderungsniveau, Seiten 65–67 und 69–70. Die Kapitel „Grundlagen“, „Geraden und Ebenen“ und „Kreise“ sowie das bisherige Prüfungstraining gehören zur analytischen Geometrie. Die Grafiken nutzen ganzzahlige Skalen. Wahrscheinlichkeiten werden im Histogramm in Prozent dargestellt.
+Die drei Fächer, 16 Kapitel und 120 Teilgebiete folgen den Abschnitten 1 bis 3 der Themenstruktur. Wähle Fach, Kapitel und Teilgebiet in der Seitenleiste. Unter „Weitere Übungen“ findest du auch das bisherige Prüfungstraining und die Grundlagen aus Klasse 10.
 
 ## Start unter Windows
 
@@ -13,7 +13,7 @@ Wähle in „Themengebiet oder Training“ das Fachgebiet, im nächsten Feld den
 
 ## Lernen
 
-Über die Seitenleiste Themengebiet und Unterpunkt anwählen. Die 42 einzeln wählbaren Teilkompetenzen öffnen Übungen, Grundlagenerklärungen und aus den Aufgabenparametern gezeichnete Diagramme. Im schmalen Browserfenster zuerst die Seitenleiste oben links öffnen. Den Rechenweg auf Papier bearbeiten, die Lösung aufdecken und die BE vergleichen. Beim Wechsel zwischen den beiden Übungsbereichen bleibt die jeweilige Aufgabe innerhalb der Sitzung erhalten. Eine neue Aufgabe blendet die Lösung wieder aus. Kein Login oder API-Schlüssel erforderlich. Offline-Betrieb nach Installation. Ein WebGL-fähiger Browser wird für die 3D-Ansicht benötigt.
+Über die Seitenleiste Themengebiet und Unterpunkt anwählen. Die Teilgebiete öffnen parametrisierte Übungen mit Lösungswegen. Im schmalen Browserfenster zuerst die Seitenleiste oben links öffnen. Den Rechenweg auf Papier bearbeiten, die Lösung aufdecken und die BE vergleichen. Beim Wechsel zwischen den beiden Übungsbereichen bleibt die jeweilige Aufgabe innerhalb der Sitzung erhalten. Eine neue Aufgabe blendet die Lösung wieder aus. Kein Login oder API-Schlüssel erforderlich. Offline-Betrieb nach Installation. Ein WebGL-fähiger Browser wird für die 3D-Ansicht benötigt.
 
 ## Lehrplan und Prüfungen
 

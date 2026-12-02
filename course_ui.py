@@ -1,32 +1,24 @@
 import streamlit as st
 from geometry import AID, FREE
 from learning_ui import note_form
-from oberstufe import PLAN, analysis, statistics
 from transfer import new_seed
 from view3d import integer_axes
 
 
-def course_lesson(group):
-    units = PLAN[group]
-    unit = st.sidebar.selectbox(
-        "Kompetenz im Fachlehrplan", list(units), key=f"unit:{group}"
-    )
-    topic = st.sidebar.radio(
-        "Teilkompetenz üben", units[unit], key=f"topic:{group}:{unit}"
-    )
-    st.caption(f"{group} · {unit}")
-    st.title(topic)
+def course_lesson(group, topic, build, title=None):
+    st.title(title or topic)
     mode = st.radio("Übungsbereich", [FREE, AID], horizontal=True, key="mode")
     sessions = st.session_state.setdefault("basics_sessions", {})
     key = (topic, mode)
-    build = analysis if group == "Analysis" else statistics
     if key not in sessions:
         sessions[key] = (new_seed(), False)
     seed, reveal = sessions[key]
     task = build(topic, mode, seed)
     if st.button("Neue Aufgabe"):
         old = (task.given, str(task.parts))
-        while (task.given, str(task.parts)) == old:
+        for _ in range(32):
+            if (task.given, str(task.parts)) != old:
+                break
             seed = new_seed(seed)
             task = build(topic, mode, seed)
         reveal = False
@@ -41,20 +33,17 @@ def course_lesson(group):
     fig = task.plot(reveal)
     if fig.data:
         integer_axes(fig)
-        fig.update_xaxes(
-            title_text="t (min)"
-            if topic == "Bestand aus Änderungsrate"
-            else "x"
-            if group == "Analysis"
-            else None
-        )
-        fig.update_yaxes(
-            title_text="Zufluss (L/min)"
-            if topic == "Bestand aus Änderungsrate"
-            else "y"
-            if group == "Analysis"
-            else None
-        )
+        if (
+            topic.startswith(("1.6.7 ", "1.6.16 "))
+            or topic == "Bestand aus Änderungsrate"
+        ):
+            x_label, y_label = "t (min)", "Änderungsrate (L/min)"
+        elif topic.startswith("1.6.14 "):
+            x_label, y_label = "t (s)", "Geschwindigkeit (m/s)"
+        else:
+            x_label, y_label = ("x", "y") if group == "Analysis" else (None, None)
+        fig.update_xaxes(title_text=x_label)
+        fig.update_yaxes(title_text=y_label)
         st.plotly_chart(fig, width="stretch", key=f"graph:{topic}:{mode}:{seed}")
     if reveal:
         st.subheader("Lösungsweg")

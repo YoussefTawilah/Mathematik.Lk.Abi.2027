@@ -12,6 +12,9 @@ def test_learning_session():
     def press(label):
         next(b for b in app.button if b.label == label).click().run()
 
+    app.selectbox(key="group").select("2").run()
+    app.selectbox(key="unit:2").select("2.3").run()
+    app.radio(key="leaf:2.3").set_value("2.3.2").run()
     assert not revealed()
     press("Lösung anzeigen")
     assert revealed()
@@ -24,19 +27,19 @@ def test_learning_session():
     seed = app.session_state["seed_" + FREE]
     press("Neue Aufgabe")
     assert not revealed() and app.session_state["seed_" + FREE] != seed
-    app.sidebar.selectbox[0].select("Kreise in der Ebene").run()
+    app.selectbox(key="unit:2").select("2.4").run()
     assert not app.exception
-    assert app.title[0].value == "Kreisgleichung aufstellen"
+    assert app.title[0].value .startswith("2.4.1 ")
 
 
 def test_distance_topics_are_directly_selectable():
     app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run()
-    key = "topic:Geraden und Ebenen:Abstände berechnen"
-    topics = ["Abstand Punkt–Ebene", "Abstand Punkt–Gerade", "Abstand Gerade–Gerade"]
-    assert app.main.radio(key=key).options == topics
-    for topic in topics:
-        app.main.radio(key=key).set_value(topic).run()
-        assert app.title[0].value == topic
+    from syllabus import LABELS
+    app.selectbox(key="group").select("2").run()
+    app.selectbox(key="unit:2").select("2.3").run()
+    for topic in ["2.3.2","2.3.3","2.3.4"]:
+        app.radio(key="leaf:2.3").set_value(topic).run()
+        assert app.title[0].value == LABELS[topic]
         assert not app.exception
         assert all(h.value != "Lösungsweg" for h in app.subheader)
 

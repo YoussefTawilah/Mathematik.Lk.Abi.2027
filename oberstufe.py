@@ -273,7 +273,7 @@ def analysis(topic, mode, seed):
     elif topic == "Newtonverfahren":
         d = b * b + a
         f = X**2 - d
-        c = b + 1
+        c = b + a + 1
         z = c - f.subs(X, c) / s.diff(f, X).subs(X, c)
         q(
             f"Berechnen Sie ausgehend von x₀ = {c} den ersten Newton-Schritt zur positiven Nullstelle.",
@@ -281,6 +281,11 @@ def analysis(topic, mode, seed):
             "Die Tangente im Startpunkt schneidet die x-Achse beim nächsten Näherungswert.",
             rf"x_1=x_0-\frac{{f(x_0)}}{{f'(x_0)}}={L(z)}",
         )
+        z2 = z - f.subs(X,z) / s.diff(f,X).subs(X,z)
+        q("Führen Sie einen zweiten Schritt aus. Beurteilen Sie die Verbesserung anhand der Residuen.", 3,
+          "Setze den ersten Näherungswert in dieselbe Vorschrift ein. Der Betrag des Funktionswerts sinkt.",
+          rf"x_2={L(z2)},\quad |f(x_2)|\approx {float(abs(f.subs(X,z2))):.4g} < |f(x_1)|\approx {float(abs(f.subs(X,z))):.4g}")
+        hi = max(hi,c+1)
         task.curve("Tangente", f.subs(X, c) + 2 * c * (X - c), 0, hi, solution=True)
     elif topic == "Funktionsschar und Ortskurve":
         t = s.Symbol("t", real=True)
@@ -357,12 +362,12 @@ def integral(topic, a, b, k):
         f = {
             "Stammfunktion nachweisen": f,
             "Logarithmische Stammfunktion": a / X,
-            "Lineare Substitution": (a * X + k) ** 3,
+            "Lineare Substitution": [(a*X+k)**3,s.exp(a*X+k),s.sin(a*X+k)][int(b)%3],
         }[topic]
         F = (
             s.integrate(f, X)
             if topic != "Lineare Substitution"
-            else (a * X + k) ** 4 / (4 * a)
+            else [(a*X+k)**4/(4*a),s.exp(a*X+k)/a,-s.cos(a*X+k)/a][int(b)%3]
         )
         task.given = rf"f(x)={L(f)}"
         if topic == "Logarithmische Stammfunktion":
@@ -420,12 +425,12 @@ def integral(topic, a, b, k):
             rf"V=\pi\int_0^{{{hi}}} f(x)^2\,dx={L(s.pi * s.integrate(f**2, (X, 0, hi)))}",
         )
     elif topic == "Bestimmtes Integral":
-        f = a * (X - b / 2)
+        f = a * (X - b * k / (k + 2))
         task.given = rf"f(x)={L(f)}"
         q(
             f"Berechnen und deuten Sie das bestimmte Integral auf [0; {hi}].",
             3,
-            "Werte eine Stammfunktion an beiden Grenzen aus. Die gleich großen Flächen unterhalb und oberhalb der Achse haben entgegengesetzte Vorzeichen.",
+            "Werte eine Stammfunktion an beiden Grenzen aus. Die Teilflächen unterhalb und oberhalb der Achse gehen mit entgegengesetzten Vorzeichen ein.",
             rf"F(x)={L(s.integrate(f, X))},\quad F({hi})-F(0)={L(s.integrate(f, (X, 0, hi)))}",
         )
     else:
@@ -464,9 +469,9 @@ def statistics(topic, mode, seed):
             )
         elif topic == "Bedingte Wahrscheinlichkeit berechnen":
             q(
-                "Berechnen und vergleichen Sie P(B|A) und P(A|B).",
+                "Berechnen Sie P(B|A) und P(A|B). Deuten Sie beide im Kontext der Umfrage.",
                 3,
-                "Beide Anteile zählen dieselben gemeinsamen Fälle. Der Nenner ist jeweils die Anzahl der Fälle unter der Bedingung.",
+                "Beide Anteile zählen dieselben gemeinsamen Fälle. P(B|A) beschreibt den Bahnanteil unter den Busnutzenden. P(A|B) beschreibt den Busanteil unter den Bahnnutzenden.",
                 rf"P(B\mid A)=\frac{{{a}}}{{{a + b}}}={L(a / (a + b))},\quad P(A\mid B)=\frac{{{a}}}{{{a + c}}}={L(a / (a + c))}",
             )
         else:
@@ -530,16 +535,20 @@ def statistics(topic, mode, seed):
                 "Addiere die 30 Balkenhöhen und teile durch 30. Zufällige Stichproben schwanken um ihren Erwartungswert.",
                 rf"\bar x={L(mean)},\quad E(X)=np={L(n * p)}",
             )
+            q("Vergleichen Sie die Streuung der relativen Trefferhäufigkeit mit einer viermal so großen Stichprobe. Begründen Sie Ihre Erwartung für eine neue Simulation.",2,
+              "Beim Übergang von der Trefferzahl zum Anteil dividierst du durch n. Daher sinkt dessen Standardabweichung beim Vervierfachen von n auf die Hälfte.",
+              rf"\sigma_{{X/n}}={L(s.sqrt(p*(1-p)/n))},\quad \sigma_{{X'/(4n)}}={L(s.sqrt(p*(1-p)/(4*n)))}")
         else:
             known = topic == "Prognoseintervall"
             center = p if known else h
-            radius = s.Rational(196, 100) * s.sqrt(center * (1 - center) / n)
+            level, z = rng.choice([(90, s.Rational(1645,1000)), (95, s.Rational(196,100)), (99, s.Rational(2576,1000))])
+            radius = z * s.sqrt(center * (1 - center) / n)
             if known:
-                task.given = rf"X\sim B({n},{L(p)}),\quad c=1{{,}}96"
+                task.given = rf"X\sim B({n},{L(p)}),\quad c={L(z.evalf(4))}"
             else:
-                task.given += r",\quad c=1{,}96"
+                task.given += rf",\quad c={L(z.evalf(4))}"
             q(
-                "Bestimmen Sie ein näherungsweises 95-%-Intervall für "
+                f"Bestimmen Sie ein näherungsweises {level}-%-Intervall für "
                 + (
                     "die relative Trefferhäufigkeit einer neuen Stichprobe."
                     if known
@@ -548,8 +557,8 @@ def statistics(topic, mode, seed):
                 4,
                 "Beim Prognoseintervall ist p bekannt und die Stichprobe zufällig."
                 if known
-                else "Beim Konfidenzintervall wird p aus der Stichprobe geschätzt. Bei wiederholter Anwendung überdecken ungefähr 95 % der so gewonnenen Intervalle das feste p.",
-                rf"{L(center)}\pm 1{{,}}96\sqrt{{\frac{{{L(center)}(1-{L(center)})}}{{{n}}}}}\approx [{float(center - radius):.4f};\ {float(center + radius):.4f}]",
+                else f"Beim Konfidenzintervall wird p aus der Stichprobe geschätzt. Bei wiederholter Anwendung überdecken ungefähr {level} % der so gewonnenen Intervalle das feste p.",
+                rf"{L(center)}\pm {L(z.evalf(4))}\sqrt{{\frac{{{L(center)}(1-{L(center)})}}{{{n}}}}}\approx [{float(center - radius):.4f};\ {float(center + radius):.4f}]",
             )
             task.figures.append(
                 (
@@ -588,7 +597,8 @@ def statistics(topic, mode, seed):
         task = Task(
             rf"\text{{Die Masse einer Packung in g sei }}Y\sim N({mu},{sigma**2})."
         )
-        lo, hi = mu - sigma, mu + 2 * sigma
+        left, right = rng.randint(1, 3), rng.randint(1, 3)
+        lo, hi = mu - left*sigma, mu + right*sigma
         density = (
             100 * s.exp(-((X - mu) ** 2) / (2 * sigma**2)) / (sigma * s.sqrt(2 * s.pi))
         )
@@ -611,7 +621,7 @@ def statistics(topic, mode, seed):
             zl, zh = (lo - mu) / sigma, (hi - mu) / sigma
             prob = (s.erf(zh / s.sqrt(2)) - s.erf(zl / s.sqrt(2))) / 2
             task.ask(
-                f"Berechnen Sie die Wahrscheinlichkeit für eine Masse zwischen {lo} g und {hi} g. Verwenden Sie Φ(−1) ≈ 0,1587 und Φ(2) ≈ 0,9772.",
+                f"Berechnen Sie die Wahrscheinlichkeit für eine Masse zwischen {lo} g und {hi} g. Verwenden Sie Φ({zl}) ≈ {float((1+s.erf(zl/s.sqrt(2)))/2):.5f} und Φ({zh}) ≈ {float((1+s.erf(zh/s.sqrt(2)))/2):.5f}.",
                 3,
                 "Ziehe den Mittelwert von beiden Grenzen ab und teile durch die Standardabweichung. Subtrahiere die kumulierten Wahrscheinlichkeiten.",
                 rf"P({lo}\le Y\le {hi})=\Phi({zh})-\Phi({zl})\approx {float(prob):.4f}",

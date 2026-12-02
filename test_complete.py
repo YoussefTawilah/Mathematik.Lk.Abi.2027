@@ -218,11 +218,8 @@ def test_retry_ui(topic, tmp_path, monkeypatch):
     app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run()
     from curriculum import location
     topic={"Schnittwinkel":"Winkel Gerade–Ebene","Kreistangenten":"Tangenten durch äußeren Punkt"}.get(topic,topic)
-    group=location(topic)[0] if topic!="Prüfungstraining" else topic
-    app.sidebar.selectbox[0].select(group).run()
-    if topic != "Prüfungstraining":
-        app.sidebar.selectbox[1].select(location(topic)[1]).run()
-        app.radio(key=f"topic:{group}:{location(topic)[1]}").set_value(topic).run()
+    app.radio(key="page").set_value("Weitere Übungen").run()
+    app.selectbox(key="extra").select(topic).run()
     app.radio(key="mode").set_value(AID).run()
 
     def press(label):
@@ -232,7 +229,7 @@ def test_retry_ui(topic, tmp_path, monkeypatch):
     press("Lösung anzeigen")
     press("Fehler speichern")
     assert len(entries()) == 1
-    app.sidebar.selectbox[0].select("Fehler-Tracker").run()
+    app.radio(key="page").set_value("Fehler-Tracker").run()
     press("Aufgabe erneut lösen")
     assert app.radio(key="mode").value == AID and not any(
         h.value == "Lösungsweg" for h in app.subheader
@@ -244,7 +241,7 @@ def test_retry_ui(topic, tmp_path, monkeypatch):
         else app.session_state["basics_sessions"][(topic, AID)][0]
     )
     assert seed == row["seed"]
-    app.sidebar.selectbox[0].select("Fehler-Tracker").run()
+    app.radio(key="page").set_value("Fehler-Tracker").run()
     press("Als erledigt markieren")
     assert entries()[0]["done"]
 

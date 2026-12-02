@@ -1,0 +1,139 @@
+1 Analysis
+1.1 Grenzwerte, Stetigkeit, lineare Approximation
+1.1.1 Verhalten von Funktionen im Unendlichen aus verschiedenen Darstellungsformen erschließen
+1.1.2 Verhalten für x gegen +/- unendlich untersuchen
+1.1.3 Verhalten bei Annäherung an eine Stelle x0 untersuchen
+1.1.4 Symbolik lim f(x) für x gegen +/- unendlich und x gegen x0
+1.1.5 Grenzwertsätze
+1.1.6 Grenzwerte rechnerisch ermitteln
+1.1.7 Stetigkeit an Beispielen beschreiben
+1.1.8 Funktionen an einer Stelle linear approximieren
+1.2 Änderungsraten und Differenzierbarkeit
+1.2.1 Mittlere Änderungsrate und Differenzenquotient (Sekantensteigung)
+1.2.2 Lokale/momentane Änderungsrate und Differentialquotient
+1.2.3 Differenzierbarkeit
+1.2.4 Geometrische Deutung: Tangentenanstieg
+1.2.5 Deutung von Differenzen- und Differentialquotient im Sachzusammenhang
+1.2.6 Ableitung einer Funktion an einer Stelle
+1.2.7 Ableitungsfunktion bilden und interpretieren
+1.3 Ableitungsregeln
+1.3.1 Konstantenregel
+1.3.2 Potenzregel
+1.3.3 Summenregel
+1.3.4 Faktorregel
+1.3.5 Produktregel
+1.3.6 Kettenregel
+1.3.7 Ableitung von Sinus- und Kosinusfunktionen
+1.3.8 Ableitung von Exponentialfunktionen
+1.3.9 Ableitung von Logarithmusfunktionen
+1.3.10 Verknüpfungen und Verkettungen (einfache Fälle)
+1.4 Funktionsuntersuchung mit Ableitungen
+1.4.1 Monotonieverhalten (Monotoniesatz)
+1.4.2 Krümmungsverhalten (links-/rechtsgekrümmt)
+1.4.3 Lokale und globale Extrema
+1.4.4 Notwendige und hinreichende Bedingungen für Extremstellen
+1.4.5 Notwendige und hinreichende Bedingungen für Wendestellen
+1.4.6 Graphen auf Extrem- und Wendepunkte untersuchen und darstellen
+1.4.7 Tangentengleichung
+1.4.8 Normalengleichung
+1.4.9 Anstiegswinkel von Tangenten und Normalen
+1.4.10 Ableitungsgraph aus dem Funktionsgraphen entwickeln und umgekehrt
+1.4.11 Zusammenhänge zwischen Funktion und Ableitungen erkennen und begründen
+1.4.12 Newtonverfahren erläutern und anwenden
+1.5 Funktionen bestimmen, Scharen, Extremwerte
+1.5.1 Funktionsgleichungen (v. a. ganzrational) aus Eigenschaften ermitteln
+1.5.2 Funktionsscharen auf Eigenschaften untersuchen
+1.5.3 Ortskurven: Gleichungen ermitteln
+1.5.4 Extremwertaufgaben
+1.5.5 Weitere inner- und außermathematische Anwendungsaufgaben
+1.6 Integralrechnung
+1.6.1 Stammfunktionen ermitteln bzw. nachweisen
+1.6.2 Unbestimmtes Integral als Menge aller Stammfunktionen (F(x) + c)
+1.6.3 Integrationsregeln: Konstanten-, Potenz-, Summen- und Faktorregel
+1.6.4 Integration durch lineare Substitution
+1.6.5 ln-Funktion als Stammfunktion von 1/x
+1.6.6 Bestimmtes Integral: Schreibweise und Intervall [a;b]
+1.6.7 Bestimmtes Integral als rekonstruierter Bestand
+1.6.8 Bestimmtes Integral als (orientierter) Flächeninhalt
+1.6.9 Hauptsatz der Differential- und Integralrechnung begründen
+1.6.10 Bestimmte Integrale mit dem Hauptsatz berechnen
+1.6.11 Integralfunktion
+1.6.12 Flächeninhalt zwischen Graph und Achse
+1.6.13 Flächeninhalt zwischen zwei Graphen
+1.6.14 Geschwindigkeit und zurückgelegter Weg
+1.6.15 Volumen von Rotationskörpern (Rotation um die x-Achse)
+1.6.16 Weitere inner- und außermathematische Anwendungsaufgaben
+2 Analytische Geometrie
+2.1 Geraden und Ebenen darstellen
+2.1.1 Stütz-, Richtungs-, Spann- und Normalenvektoren
+2.1.2 Geradengleichung (Parameterform)
+2.1.3 Ebenengleichung in Parameterform
+2.1.4 Ebenengleichung in Normalenform
+2.1.5 Ebenengleichung in Koordinatenform
+2.1.6 Umwandlung zwischen den Ebenenformen
+2.1.7 Geraden und Ebenen im Koordinatensystem darstellen
+2.2 Lagebeziehungen und Schnitte
+2.2.1 Gerade-Gerade (identisch, parallel, schneidend, windschief)
+2.2.2 Gerade-Ebene
+2.2.3 Ebene-Ebene
+2.2.4 Durchstoßpunkt
+2.2.5 Schnittgerade
+2.2.6 Schnittwinkel Gerade-Gerade
+2.2.7 Schnittwinkel Gerade-Ebene
+2.2.8 Schnittwinkel Ebene-Ebene
+2.3 Abstände
+2.3.1 Hesse-Normalenform von Geraden- und Ebenengleichungen
+2.3.2 Abstand Punkt-Ebene
+2.3.3 Abstand Punkt-Gerade
+2.3.4 Abstand Gerade-Gerade
+2.3.5 Abstandsschreibweise, z. B. d(P,g)
+2.4 Kreise
+2.4.1 Vektor- und Koordinatenform der Kreisgleichung
+2.4.2 Mittelpunkt und Radius aus der Kreisgleichung
+2.4.3 Lagebeziehung Punkt-Kreis
+2.4.4 Lagebeziehung Gerade-Kreis
+2.4.5 Lagebeziehung Kreis-Kreis
+2.4.6 Schnittmengen analytisch beschreiben
+2.4.7 Tangente an einen Kreis
+2.4.8 Tangente von einem Punkt außerhalb des Kreises
+2.5 Anwendungen
+2.5.1 Inner- und außermathematische Anwendungsaufgaben (Geraden, Ebenen, Kreise)
+3 Stochastik
+3.1 Ereignisse und bedingte Wahrscheinlichkeit
+3.1.1 Verknüpfung von Ereignissen und Mengenschreibweisen (Vereinigung, Schnitt, Differenz)
+3.1.2 Unvereinbare Ereignisse
+3.1.3 Baumdiagramm
+3.1.4 Vierfeldertafel
+3.1.5 Bedingte Wahrscheinlichkeit P_B(A)
+3.1.6 Stochastische Unabhängigkeit von Ereignissen
+3.2 Zufallsgrößen und Kenngrößen
+3.2.1 Diskrete und stetige Zufallsgrößen unterscheiden
+3.2.2 Wahrscheinlichkeitsverteilung einer Zufallsgröße
+3.2.3 Lage- und Streumaße (Erwartungswert, Standardabweichung)
+3.3 Binomialverteilung
+3.3.1 Bernoulli-Versuch und Bernoulli-Kette
+3.3.2 Binomialkoeffizient
+3.3.3 Bernoulli-Formel und P(X = k)
+3.3.4 Zufallsgröße als binomialverteilt erkennen, Parameter n und p angeben
+3.3.5 Ereignisse bei Bernoulli-Ketten mit Zufallsgrößen beschreiben
+3.3.6 Wahrscheinlichkeiten ermitteln (auch kumuliert)
+3.3.7 Grafische Darstellung und typische Gestalt
+3.3.8 Parameter aus grafischen Darstellungen entnehmen
+3.3.9 Erwartungswert und Standardabweichung berechnen und interpretieren
+3.3.10 Sigma-Umgebungen und Umgebungsradien
+3.3.11 Inner- und außermathematische Anwendungsaufgaben
+3.4 Normalverteilung
+3.4.1 Zufallsgröße als normalverteilt erkennen, Parameter angeben
+3.4.2 Gaußsche Dichtefunktion
+3.4.3 Wahrscheinlichkeiten normalverteilter Zufallsgrößen ermitteln
+3.4.4 Inner- und außermathematische Anwendungsaufgaben
+3.5 Beurteilende Statistik
+3.5.1 Gegenstand der beurteilenden Statistik
+3.5.2 Grundgesamtheit, Stichprobe, repräsentative Stichprobe
+3.5.3 Eigenschaften von Stichproben mit Simulationen erkunden
+3.5.4 Schluss von der Grundgesamtheit auf die Stichprobe
+3.5.5 Punktschätzung (Schätzwert für unbekannte Wahrscheinlichkeit)
+3.5.6 Intervallschätzung und Sicherheitswahrscheinlichkeit
+3.5.7 Prognoseintervall
+3.5.8 Vertrauens-/Konfidenzintervall
+3.5.9 Inner- und außermathematische Anwendungsaufgaben

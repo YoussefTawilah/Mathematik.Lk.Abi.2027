@@ -64,11 +64,8 @@ def test_generated(topic, mode, seed):
 @pytest.mark.parametrize("topic", TOPICS)
 def test_page(topic):
     app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run()
-    group = "Geraden und Ebenen" if topic=="Geraden darstellen" else "Grundlagen aus Klasse 10"
-    app.sidebar.selectbox[0].select(group).run()
-    from curriculum import location
-    app.sidebar.selectbox[1].select(location(topic)[1]).run()
-    app.sidebar.radio[0].set_value(topic).run()
+    app.radio(key="page").set_value("Weitere Übungen").run()
+    app.selectbox(key="extra").select(topic).run()
     for mode in (FREE,AID):
         app.main.radio[0].set_value(mode).run()
         assert not app.exception and all(h.value!="Lösungsweg" for h in app.subheader)

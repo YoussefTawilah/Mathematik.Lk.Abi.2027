@@ -6,8 +6,8 @@ import sympy as sp
 from learning_ui import EXAM, lesson, note_form, tracker, render_exercise
 from oberstufe import PLAN as COURSE_PLAN
 from course_ui import course_lesson
-from catalog import ACTIVE, GROUPS
-from curriculum import PLAN, BASE, location
+from catalog import ACTIVE
+from curriculum import PLAN, BASE
 from view3d import show
 from figure import diagram
 from geometry import AID, FREE, generate
@@ -20,67 +20,54 @@ def coords(v):
 st.set_page_config(page_title="Mathe-LK · Abitur 2027", layout="wide")
 st.sidebar.title("Mathe-LK · Abitur 2027")
 TRACKER = "Fehler-Tracker"
+from syllabus import OUTLINE, LABELS, TARGET
+from teilgebiete import build as build_special
+from oberstufe import analysis, statistics
+
+TOOLS = "Weitere Übungen"
+legacy = {topic: group for group, units in COURSE_PLAN.items()
+          for leaves in units.values() for topic in leaves}
+geometry_topics = list(dict.fromkeys(t for units in PLAN.values() for leaves in units.values() for t in leaves))
+extras = list(dict.fromkeys([EXAM, *geometry_topics, *BASE.values(), *legacy]))
 if "retry" in st.session_state:
-    topic, mode, seed = st.session_state.pop("retry")
-    if topic == EXAM:
-        group = EXAM
-    elif any(topic in leaves for units in COURSE_PLAN.values() for leaves in units.values()):
-        group, unit = next((g, u) for g, units in COURSE_PLAN.items() for u, leaves in units.items() if topic in leaves)
-        st.session_state[f"unit:{group}"] = unit
-        st.session_state[f"topic:{group}:{unit}"] = topic
+    saved, mode, seed = st.session_state.pop("retry")
+    number = next((n for n in TARGET if LABELS[n] == saved), None)
+    if number:
+        group, section, _ = number.split(".")
+        unit = f"{group}.{section}"
+        st.session_state.update(page="Inhaltsverzeichnis", group=group, **{f"unit:{group}":unit, f"leaf:{unit}":number})
     else:
-        group, unit = location(topic)
-        st.session_state[f"unit:{group}"] = unit
-        if topic not in PLAN[group][unit]:
-            st.session_state["old_leaf"] = topic
-        st.session_state[f"topic:{group}:{unit}"] = topic
-    st.session_state["group"] = group
+        st.session_state.update(page=TOOLS, extra=saved)
     st.session_state["mode"] = mode
-    st.session_state.setdefault("basics_sessions", {})[(topic, mode)] = (seed, False)
-    if topic == ACTIVE:
+    st.session_state.setdefault("basics_sessions", {})[(saved, mode)] = (seed, False)
+    if saved == ACTIVE:
         st.session_state[f"seed_{mode}"] = seed
         st.session_state[f"reveal_{mode}"] = False
 
-st.session_state.setdefault("group", "Geraden und Ebenen")
-group = st.sidebar.selectbox(
-    "Themengebiet oder Training", [*COURSE_PLAN, *GROUPS, EXAM, TRACKER], key="group"
-)
-st.sidebar.markdown(
-    "[Fachlehrplan Sachsen-Anhalt · 2022](https://www.bildung-lsa.de/files/b45de329c361a40a2f0a7211902d5815/FLP_Mathe_Gym_010822_swd.pdf)"
-)
-if group == TRACKER:
+page = st.sidebar.radio("Navigation", ["Inhaltsverzeichnis",TOOLS,TRACKER],key="page")
+if page == TRACKER:
     tracker()
     st.stop()
-if group == EXAM:
-    st.title(EXAM)
-    st.write(
-        "Hilfsmittelfrei übst du eine kurze Aufgabe mit 5 BE. Mit Hilfsmitteln bearbeitest du eine zusammenhängende Modellaufgabe mit 20 BE."
-    )
-    lesson(EXAM)
-    st.stop()
-if group in COURSE_PLAN:
-    course_lesson(group)
-    st.stop()
-units = PLAN[group]
-unit_key = f"unit:{group}"
-st.session_state.setdefault(
-    unit_key,
-    location(ACTIVE)[1] if group == "Geraden und Ebenen" else next(iter(units)),
-)
-unit = st.sidebar.selectbox("Kompetenz im Fachlehrplan", list(units), key=unit_key)
-topics = list(units[unit])
-old_leaf = st.session_state.get("old_leaf")
-if old_leaf and location(old_leaf) == (group, unit) and old_leaf not in topics:
-    topics.append(old_leaf)
-st.caption(f"{group} · {unit}")
-topic_key = f"topic:{group}:{unit}"
-if unit == "Abstände berechnen":
-    topic = st.radio("Welchen Abstand möchtest du üben?", topics, horizontal=True, key=topic_key)
+if page == TOOLS:
+    topic = st.sidebar.selectbox("Übung", extras, key="extra")
+    title = topic
+    if topic in legacy:
+        course_lesson(legacy[topic], topic, analysis if legacy[topic]=="Analysis" else statistics)
+        st.stop()
 else:
-    topic = st.sidebar.radio("Teilkompetenz üben", topics, key=topic_key)
-st.title(topic)
-if topic == BASE.get(topic, topic):
-    st.write(GROUPS[group][topic])
+    group = st.sidebar.selectbox("Fachgebiet", list(OUTLINE), format_func=LABELS.get,key="group")
+    unit = st.sidebar.selectbox("Kapitel", list(OUTLINE[group]), format_func=LABELS.get,key=f"unit:{group}")
+    number = st.sidebar.radio("Teilgebiet", OUTLINE[group][unit], format_func=LABELS.get,key=f"leaf:{unit}")
+    topic, title = TARGET[number], LABELS[number]
+    st.caption(f"{LABELS[group]} · {LABELS[unit]}")
+    if number=="2.1.7":
+        topic = st.radio("Objekt", ["Gerade zeichnen","Ebene zeichnen"], horizontal=True)
+    if topic == number or topic in legacy:
+        generator = build_special if topic==number else analysis if group=="1" else statistics
+        course_lesson(LABELS[group].split(" ",1)[1], title,
+                      lambda _, mode, seed: generator(topic,mode,seed), title)
+        st.stop()
+st.title(title)
 if topic != ACTIVE:
     lesson(topic)
     st.stop()
