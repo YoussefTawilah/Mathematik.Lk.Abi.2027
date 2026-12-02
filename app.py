@@ -20,7 +20,7 @@ def coords(v):
 st.set_page_config(page_title="Mathe-LK · Abitur 2027", layout="wide")
 st.sidebar.title("Mathe-LK · Abitur 2027")
 TRACKER = "Fehler-Tracker"
-from syllabus import OUTLINE, LABELS, TARGET
+from syllabus import OUTLINE, LABELS, TARGET, EXPLANATIONS
 from teilgebiete import build as build_special
 from oberstufe import analysis, statistics
 
@@ -60,6 +60,8 @@ else:
     number = st.sidebar.radio("Teilgebiet", OUTLINE[group][unit], format_func=LABELS.get,key=f"leaf:{unit}")
     topic, title = TARGET[number], LABELS[number]
     st.caption(f"{LABELS[group]} · {LABELS[unit]}")
+    with st.expander("Erklärung zum Teilgebiet"):
+        st.markdown(EXPLANATIONS[number])
     if number=="2.1.7":
         topic = st.radio("Objekt", ["Gerade zeichnen","Ebene zeichnen"], horizontal=True)
     if topic == number or topic in legacy:

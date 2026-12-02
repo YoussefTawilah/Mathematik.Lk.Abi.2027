@@ -56,3 +56,11 @@ def test_normal_probabilities_vary():
         assert task.parts[0][-1].endswith(f"{prob:.4f}")
         results.add(round(prob, 4))
     assert len(results) > 2
+
+
+def test_every_leaf_has_a_distinct_explanation():
+    from syllabus import EXPLANATIONS
+    assert set(TARGET) == set(EXPLANATIONS)
+    assert len(set(EXPLANATIONS.values())) == len(TARGET)
+    for explanation in EXPLANATIONS.values():
+        assert explanation.count("$") % 2 == 0

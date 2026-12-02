@@ -43,3 +43,17 @@ TARGET = {
     for unit, topics in units.items()
     for number, name in zip(topics, ROWS[unit].split("|"), strict=True)
 }
+
+
+def read_explanations():
+    sections = Path(__file__).with_name("lernwissen.md").read_text(encoding="utf-8")
+    result = {}
+    for section in sections.split("### ")[1:]:
+        number, body = section.split("\n", 1)
+        if number in result or not body.strip():
+            raise ValueError(f"Fehlerhafte Themenerklärung für {number}")
+        result[number] = body.strip()
+    return result
+
+
+EXPLANATIONS = read_explanations()
