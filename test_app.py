@@ -14,6 +14,7 @@ def test_learning_session():
 
     app.selectbox(key="group").select("2").run()
     app.selectbox(key="bundle:2").select("2.8").run()
+    app.radio(key="training:2.8").set_value("Einzelnes Lernziel").run()
     assert not revealed()
     press("Lösung anzeigen")
     assert revealed()

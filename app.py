@@ -6,6 +6,7 @@ import sympy as sp
 from learning_ui import EXAM, lesson, note_form, tracker, render_exercise
 from oberstufe import PLAN as COURSE_PLAN
 from course_ui import course_lesson
+from aufgabenarten import MIX, ARTEN, build as build_variant, next_variant
 from catalog import ACTIVE
 from curriculum import PLAN, BASE
 from view3d import show
@@ -32,11 +33,16 @@ extras = list(dict.fromkeys([EXAM, *geometry_topics, *BASE.values(), *legacy]))
 if "retry" in st.session_state:
     saved, mode, seed = st.session_state.pop("retry")
     number = next((n for n in TARGET if LABELS[n] == saved), None)
-    if number:
+    variant = next((key for key, (title, _, _) in BUNDLES.items() if saved == f"{title} · {MIX}"), None)
+    if variant:
+        group = variant.split(".")[0]
+        st.session_state.update(page="Inhaltsverzeichnis", group=group,
+                                **{f"bundle:{group}":variant, f"training:{variant}":MIX})
+    elif number:
         unit = next(k for k, (_, goals, _) in BUNDLES.items() if number in goals)
         group = unit.split(".")[0]
         st.session_state.update(page="Inhaltsverzeichnis", group=group,
-                                **{f"bundle:{group}":unit, f"goal:{unit}":number})
+                                **{f"bundle:{group}":unit, f"goal:{unit}":number, f"training:{unit}":"Einzelnes Lernziel"})
     else:
         st.session_state.update(page=TOOLS, extra=saved)
     st.session_state["mode"] = mode
@@ -63,6 +69,12 @@ else:
     st.title(heading)
     with st.expander("Erklärung und Rechenbeispiel"):
         st.markdown(explanation)
+    training = st.radio("Training", [MIX, "Einzelnes Lernziel"], horizontal=True, key=f"training:{unit}")
+    if training == MIX:
+        course_lesson(LABELS[group].split(" ",1)[1], f"{heading} · {MIX}",
+                      lambda _, mode, seed: build_variant(unit,mode,seed), show_title=False,
+                      advance=next_variant, kind_labels=ARTEN)
+        st.stop()
     number = goals[0]
     if len(goals) > 1:
         number = st.selectbox("Lernziel zum Üben", goals,

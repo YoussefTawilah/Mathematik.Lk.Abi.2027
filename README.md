@@ -4,6 +4,8 @@
 
 Die drei Fächer enthalten 51 Themen aus den Abschnitten 1 bis 3 der gebündelten Themenstruktur. Wähle Fach und Thema in der Seitenleiste. Öffne die Erklärung mit Rechenbeispiel oder wähle ein Lernziel für die Übung. Unter „Weitere Übungen“ findest du auch das bisherige Prüfungstraining und die Grundlagen aus Klasse 10.
 
+Im Modus **Aufgabenarten im Wechsel** folgt auf eine direkte Rechnung eine Rückwärtsaufgabe und danach die Prüfung einer Aussage. „Neue Aufgabe“ wechselt die Aufgabenart. Unter **Einzelnes Lernziel** stehen die bisherigen Übungen mit ihren Grafiken bereit.
+
 ## Start unter Windows
 
 1. ZIP-Datei im Explorer rechts anklicken und **Alle extrahieren** wählen.

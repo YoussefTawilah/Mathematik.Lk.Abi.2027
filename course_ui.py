@@ -5,7 +5,7 @@ from transfer import new_seed
 from view3d import integer_axes
 
 
-def course_lesson(group, topic, build, show_title=True):
+def course_lesson(group, topic, build, show_title=True, *, advance=new_seed, kind_labels=()):
     if show_title:
         st.title(topic)
     mode = st.radio("Übungsbereich", [FREE, AID], horizontal=True, key="mode")
@@ -20,10 +20,12 @@ def course_lesson(group, topic, build, show_title=True):
         for _ in range(32):
             if (task.given, str(task.parts)) != old:
                 break
-            seed = new_seed(seed)
+            seed = advance(seed)
             task = build(topic, mode, seed)
         reveal = False
         sessions[key] = (seed, reveal)
+    if kind_labels:
+        st.caption(kind_labels[seed % len(kind_labels)])
     st.subheader(f"Aufgabe · {sum(p[1] for p in task.parts)} BE")
     st.latex(task.given)
     for i, (prompt, marks, _, _) in enumerate(task.parts):
