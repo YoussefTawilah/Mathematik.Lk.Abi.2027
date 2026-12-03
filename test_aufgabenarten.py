@@ -51,3 +51,19 @@ def test_inverse_unique_in_domain(unit):
     if unit in ("3.5", "3.6", "3.7"):
         solutions = [v for v in solutions if 0 < v <= 20 * b]
     assert solutions == [a]
+
+
+def test_mixed_training_with_previous_course_ui_in_memory(monkeypatch):
+    from types import ModuleType
+    import sys
+
+    cached = ModuleType("course_ui")
+    def previous_lesson(group, topic, build, show_title=True):
+        raise AssertionError("Mixed training called the old single-topic screen")
+    cached.course_lesson = previous_lesson
+    monkeypatch.setitem(sys.modules, "course_ui", cached)
+    app = AppTest.from_file("app.py").run()
+    assert not app.exception
+    for label in ("Neue Aufgabe", "Lösung anzeigen"):
+        next(button for button in app.button if button.label == label).click().run()
+        assert not app.exception
