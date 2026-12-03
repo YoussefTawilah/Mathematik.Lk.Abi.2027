@@ -253,6 +253,10 @@ def draw(spec, key, reveal):
     import streamlit as st
     from figure import diagram, display_plane
 
+    from raummodelle import RaumModell
+    if isinstance(spec, RaumModell):
+        spec.display(key,reveal)
+        return
     if isinstance(spec, PlaneTask):
         display_plane(diagram(spec,reveal),key)
         return

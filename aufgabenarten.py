@@ -6,7 +6,8 @@ import sympy as sp
 import plotly.graph_objects as go
 from mixplots import model_preview
 
-from geometry import AID, Task as PlaneTask, Vec
+from geometry import AID
+from raummodelle import RaumModell
 from oberstufe import Task, X
 from lernplots import Area, Lot, Normal, Binomial
 
@@ -75,14 +76,13 @@ def build(unit, mode, seed):
             + (r"=" if check == value else r"\ne")
             + rf"{L(value)}",
         )
-    if unit == "2.8":
-        task.visual = PlaneTask(Vec([3,4,0]), Vec([a,0,b]), 0)
-    elif unit == "1.1":
+    if unit.startswith("2."):
+        task.visual = RaumModell(unit,int(a),int(b),kind,int(candidate) if candidate is not None else None)
+        return task
+    if unit == "1.1":
         task.horizontal_asymptote(a/b,-8,8)
     elif unit == "1.23":
         task.visual = Area(X, a*X, 0, (0,b))
-    elif unit == "2.9":
-        task.visual = Lot((1,a,b),(0,0,0),(1,0,0))
     elif unit in ("3.5","3.6"):
         task.visual = Binomial(2,float(a/(20*b)),2 if unit=="3.5" else 1,2)
     elif unit == "3.9":

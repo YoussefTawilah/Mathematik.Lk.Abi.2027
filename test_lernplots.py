@@ -56,4 +56,9 @@ def test_marked_probabilities():
 @pytest.mark.parametrize("unit", ["1.23", "2.9", "3.5", "3.6", "3.9"])
 def test_inverse_avoids_showing_unknowns(unit):
     assert build(unit, FREE, 0).visual is not None
-    assert build(unit, FREE, 1).visual_after_solution
+    inverse=build(unit, FREE, 1)
+    if unit=="2.9":
+        assert inverse.visual.parameter(False)==1
+        assert inverse.visual.parameter(True)==inverse.visual.answer
+    else:
+        assert inverse.visual_after_solution
