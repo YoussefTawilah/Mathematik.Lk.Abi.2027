@@ -10,8 +10,7 @@ from aufgabenarten import MIX
 from lesson_screen import mixed_lesson
 from catalog import ACTIVE
 from curriculum import PLAN, BASE
-from view3d import show
-from figure import diagram
+from figure import diagram, display_plane
 from geometry import AID, FREE, generate
 
 
@@ -125,7 +124,7 @@ if seed >= NEW and seed % 2:
 task = generate(mode, st.session_state[seed_key])
 n, p = task.n, task.p
 xyz = sp.Matrix(sp.symbols("x y z"))
-left, right = st.columns([1, 1])
+left, right = st.container(), st.container()
 with left:
     st.subheader("Lot auf eine Ebene" if mode == FREE else "Messpunkt im Tunnelmodell")
     if mode == AID:
@@ -155,7 +154,7 @@ with left:
         st.session_state[reveal_key] = True
 reveal = st.session_state.get(reveal_key, False)
 with right:
-    show(diagram(task, reveal), f"{ACTIVE}:{mode}:{st.session_state[seed_key]}")
+    display_plane(diagram(task, reveal, "m" if mode == AID else "LE"), f"{ACTIVE}:{mode}:{st.session_state[seed_key]}")
 if reveal:
     st.subheader("Lösungsweg")
     st.markdown("**1 · Lotgerade aufstellen**")

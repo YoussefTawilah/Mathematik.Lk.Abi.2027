@@ -94,6 +94,12 @@ class Task:
         ys = np.broadcast_to(s.lambdify(X, expr, "numpy")(xs), xs.shape)
         self.figures.append((solution, go.Scatter(x=xs, y=ys, name=name, mode="lines")))
 
+    def horizontal_asymptote(self, value, lo, hi):
+        label=f"y = {value}"
+        self.figures.append((True,go.Scatter(x=[float(lo),float(hi)],
+            y=[float(value)]*2,mode="lines",line=dict(dash="dash",width=2,color="#FFBF69"),
+            name=label,meta="asymptote")))
+
     def plot(self, reveal):
         fig = go.Figure(
             [trace for hidden, trace in self.figures if reveal or not hidden]
@@ -105,6 +111,13 @@ class Task:
             colorway=["#155579", "#A94920", "#00756B", "#644887"],
             legend=dict(orientation="h",y=-.18),
         )
+        for trace in fig.data:
+            if trace.name == "f" and trace.type=="scatter":
+                trace.line.color="#79CBFF"
+            if trace.meta == "asymptote":
+                fig.add_annotation(x=trace.x[-1],y=trace.y[-1],text=trace.name,
+                                   xanchor="right",yanchor="bottom",bgcolor="#111923",
+                                   font=dict(size=14,color="#FFBF69"),showarrow=False)
         return fig
 
 
@@ -125,7 +138,7 @@ def analysis(topic, mode, seed):
             "Der Nenner wächst in beiden Richtungen unbegrenzt. Der Bruch nähert sich null.",
             rf"\lim_{{x\to-\infty}}f(x)={L(s.limit(f, X, -s.oo))},\quad\lim_{{x\to\infty}}f(x)={L(s.limit(f, X, s.oo))}",
         )
-        task.curve("Asymptote", a, -8, 8, solution=True)
+        task.horizontal_asymptote(a, -8, 8)
         lo, hi = -8, 8
     elif topic in ("Grenzwert an einer Stelle", "Stetige Ergänzung"):
         f = a * (X + b) + k

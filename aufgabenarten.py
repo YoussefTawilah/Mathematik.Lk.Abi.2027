@@ -4,7 +4,7 @@ from random import Random
 
 import sympy as sp
 
-from geometry import AID
+from geometry import AID, Task as PlaneTask, Vec
 from oberstufe import Task, X
 from lernplots import Area, Lot, Normal, Binomial
 
@@ -72,7 +72,12 @@ def build(unit, mode, seed):
             + (r"=" if check == value else r"\ne")
             + rf"{L(value)}",
         )
-    if unit == "1.23":
+    if unit == "2.8":
+        task.visual = PlaneTask(Vec([3,4,0]), Vec([a,0,b]), 0)
+    elif unit == "1.1":
+        task.curve("f", (a*X**2+b)/(b*X**2+1),-8,8,solution=kind!=0)
+        task.horizontal_asymptote(a/b,-8,8)
+    elif unit == "1.23":
         task.visual = Area(X, a*X, 0, (0,b))
     elif unit == "2.9":
         task.visual = Lot((1,a,b),(0,0,0),(1,0,0))

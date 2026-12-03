@@ -6,6 +6,7 @@ from catalog import ACTIVE
 from circles import circles, circle_plot, IDEAS as CIRCLE
 from extensions import additional
 from space import spatial, IDEAS as SPACE
+from figure import transfer_diagram, display_plane
 from lernplots import Lot
 from errors import CATEGORIES, entries, save, status, local_tracker
 from geometry import FREE, AID
@@ -179,7 +180,7 @@ def lesson(topic):
 
 
 def render_exercise(ex, topic, mode, seed, reveal, uncover):
-    if topic == "Abstand Punkt–Gerade":
+    if topic in (ACTIVE,"Abstand Punkt–Gerade"):
         left, right = st.container(), st.container()
     else:
         left, right = st.columns([1, 1])
@@ -204,6 +205,8 @@ def render_exercise(ex, topic, mode, seed, reveal, uncover):
             if reveal and "Spiegelpunkt" in paths:
                 with st.expander("Spiegelpunkt im Raum"):
                     show(fig, f"Spiegelung:{mode}:{seed}")
+        elif topic == ACTIVE:
+            display_plane(transfer_diagram(ex,reveal), f"{topic}:{mode}:{seed}")
         else:
             show(fig, f"{topic}:{mode}:{seed}", flat=bool(flat))
     if reveal:

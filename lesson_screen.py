@@ -3,7 +3,7 @@ from geometry import AID, FREE
 from lernplots import draw
 from learning_ui import note_form
 from transfer import new_seed
-from view3d import integer_axes
+from plot_style import fixed_chart
 
 
 def mixed_lesson(group, unit, heading):
@@ -47,7 +47,6 @@ def render_lesson(group, topic, build, show_title=True, advance=new_seed, kind_l
     if getattr(task, "visual", None) is not None and (reveal or not getattr(task, "visual_after_solution", False)):
         draw(task.visual, f"{topic}:{mode}:{seed}", reveal)
     elif fig.data:
-        integer_axes(fig)
         if (
             topic.startswith(("1.6.7 ", "1.6.16 "))
             or topic == "Bestand aus Änderungsrate"
@@ -59,7 +58,7 @@ def render_lesson(group, topic, build, show_title=True, advance=new_seed, kind_l
             x_label, y_label = ("x", "y") if group == "Analysis" else (None, None)
         fig.update_xaxes(title_text=x_label)
         fig.update_yaxes(title_text=y_label)
-        st.plotly_chart(fig, width="stretch", key=f"graph:{topic}:{mode}:{seed}")
+        fixed_chart(fig, f"graph:{topic}:{mode}:{seed}")
     if reveal:
         st.subheader("Lösungsweg")
         for i, (_, marks, why, formula) in enumerate(task.parts):

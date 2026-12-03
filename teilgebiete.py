@@ -25,6 +25,7 @@ def build(number, mode, seed):
                 + r"\end{array}"
             )
             task.curve("f", f, -10, 10)
+            task.horizontal_asymptote(a,-10,10)
             q(
                 "Vermuten Sie anhand der gerundeten Tabellenwerte und des Graphen beide Grenzwerte. Beschreiben Sie die Annäherung.",
                 3,

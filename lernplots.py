@@ -6,9 +6,8 @@ import numpy as np
 import plotly.graph_objects as go
 import sympy as sp
 
-BLUE = "#155579"
-TEAL = "#00756B"
-ORANGE = "#A94920"
+from plot_style import BG, BLUE, MINT as TEAL, GOLD as ORANGE, fixed_chart
+from geometry import Task as PlaneTask
 GRAY = "#9AABB5"
 
 
@@ -53,7 +52,7 @@ class Area:
                 x=xs[mid],
                 y=(upper[mid] + lower[mid]) / 2,
                 text="+" if absolute or sign > 0 else "−",
-                bgcolor="white",
+                bgcolor=BG,
                 font=dict(color=color, size=17),
                 showarrow=False,
             )
@@ -252,8 +251,11 @@ class Lot:
 
 def draw(spec, key, reveal):
     import streamlit as st
-    from view3d import integer_axes
+    from figure import diagram, display_plane
 
+    if isinstance(spec, PlaneTask):
+        display_plane(diagram(spec,reveal),key)
+        return
     if isinstance(spec, Lot):
         spec.display(key, reveal)
         return
@@ -268,21 +270,5 @@ def draw(spec, key, reveal):
         fig.update_layout(xaxis_title="x", yaxis_title="Funktionswert")
     else:
         fig = spec.figure(reveal)
-    integer_axes(fig)
-    fig.update_layout(
-        template="plotly_white",
-        height=440,
-        margin=dict(l=12, r=16, t=56 if reveal else 16, b=10),
-        font=dict(color="#243B49", size=14),
-        legend=dict(orientation="h", y=-0.18),
-        uirevision=key,
-    )
-    fig.update_xaxes(gridcolor="#DFE7EA", automargin=True)
-    fig.update_yaxes(gridcolor="#DFE7EA", automargin=True)
-    st.plotly_chart(
-        fig,
-        key="lernplot:" + key,
-        width="stretch",
-        theme=None,
-        config=dict(displaylogo=False),
-    )
+    fig.update_layout(height=420,margin=dict(t=54 if reveal else 14,b=10))
+    fixed_chart(fig,"lernplot:"+key)
