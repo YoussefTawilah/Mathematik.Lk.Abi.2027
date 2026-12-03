@@ -67,3 +67,11 @@ def test_mixed_training_with_previous_course_ui_in_memory(monkeypatch):
     for label in ("Neue Aufgabe", "Lösung anzeigen"):
         next(button for button in app.button if button.label == label).click().run()
         assert not app.exception
+
+
+@pytest.mark.parametrize("unit", BUNDLES)
+def test_graph_visible_before_solution_in_each_mode(unit):
+    for seed in range(3):
+        task = build(unit, FREE, seed)
+        visible_visual = task.visual is not None and not task.visual_after_solution
+        assert visible_visual or any(not hidden for hidden, _ in task.figures)

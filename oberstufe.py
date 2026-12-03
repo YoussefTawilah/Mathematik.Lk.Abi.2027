@@ -85,6 +85,7 @@ class Task:
 
     visual: object = None
     visual_after_solution: bool = False
+    axis_titles: tuple = ()
 
     def ask(self, prompt, marks, explanation, formula):
         self.parts.append((prompt, marks, explanation, formula))

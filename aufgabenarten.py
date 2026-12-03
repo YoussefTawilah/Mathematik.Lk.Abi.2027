@@ -3,6 +3,8 @@
 from random import Random
 
 import sympy as sp
+import plotly.graph_objects as go
+from mixplots import model_preview
 
 from geometry import AID, Task as PlaneTask, Vec
 from oberstufe import Task, X
@@ -38,6 +40,7 @@ def build(unit, mode, seed):
     value = sp.simplify(expr.subs(t, a))
     L = sp.latex
     task = Task(given)
+    candidate = None
     if kind == 0:
         task.given += rf",\quad t={a}"
         task.ask(
@@ -75,7 +78,6 @@ def build(unit, mode, seed):
     if unit == "2.8":
         task.visual = PlaneTask(Vec([3,4,0]), Vec([a,0,b]), 0)
     elif unit == "1.1":
-        task.curve("f", (a*X**2+b)/(b*X**2+1),-8,8,solution=kind!=0)
         task.horizontal_asymptote(a/b,-8,8)
     elif unit == "1.23":
         task.visual = Area(X, a*X, 0, (0,b))
@@ -85,6 +87,7 @@ def build(unit, mode, seed):
         task.visual = Binomial(2,float(a/(20*b)),2 if unit=="3.5" else 1,2)
     elif unit == "3.9":
         task.visual = Normal(float(b),float(a),float(b),float(b+2))
+    model_preview(task, unit, kind, a, b, candidate, expr, 8 if mode == AID else 4)
     task.visual_after_solution = kind!=0
     return task
 
@@ -112,6 +115,9 @@ def check_reasoning(unit, a, b, rng):
         task = Task(
             rf"n(A\cap B)={both},\quad n(A)={both + only_a},\quad n(B)={both + only_b}"
         )
+        task.figures.append((False,go.Bar(x=[1,2],y=[int(both+only_a),int(both+only_b)],
+                                         name="Größe der Bezugsgruppe",text=["A","B"])))
+        task.axis_titles=("Gruppe (1 = A, 2 = B)","Anzahl")
         task.ask(
             "Beurteilen Sie die Aussage, dass man hier die Bedingung vertauschen darf, ohne den Zahlenwert zu ändern.",
             3,
@@ -170,8 +176,8 @@ def tangent(a, b, kind, rng):
             ),
             rf"f'(x)={m}\Rightarrow x={a},\quad f({a})={y},\quad g({a})={y + offset}",
         )
-        task.curve("g", line + offset, a - 2, a + 2, solution=True)
-    task.curve("f", f, a - 2, a + 2, solution=True)
+        task.curve("g", line + offset, -5, max(10,int(a)+2))
+    task.curve("f", f, -5, max(10,int(a)+2))
     if kind != 2:
         task.curve("Tangente", line, a - 2, a + 2, solution=True)
     return task

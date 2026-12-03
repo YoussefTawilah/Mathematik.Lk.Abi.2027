@@ -56,6 +56,8 @@ def render_lesson(group, topic, build, show_title=True, advance=new_seed, kind_l
             x_label, y_label = "t (s)", "Geschwindigkeit (m/s)"
         else:
             x_label, y_label = ("x", "y") if group == "Analysis" else (None, None)
+        if getattr(task,"axis_titles",()):
+            x_label,y_label=task.axis_titles
         fig.update_xaxes(title_text=x_label)
         fig.update_yaxes(title_text=y_label)
         fixed_chart(fig, f"graph:{topic}:{mode}:{seed}")
