@@ -22,17 +22,24 @@ def test_projection(mode, seed):
 
 
 @pytest.mark.parametrize("mode", [FREE, AID])
-def test_drawing(mode):
+def test_drawing(mode, monkeypatch):
     task = generate(mode, 71)
     shown = diagram(task, True)
     hidden = diagram(task, False)
     assert {"Lotstrecke","Lotfuß F","Abstand","Rechter Winkel"}.isdisjoint(t.name for t in hidden.data)
     traces={t.name:t for t in shown.data}
     mesh,point,line,foot=[traces[k] for k in ("Ebene E","Punkt P","Lotstrecke","Lotfuß F")]
-    assert mesh.opacity==.35 and foot.marker.size>=8 and point.marker.size>=8
+    assert mesh.opacity==1 and foot.marker.size>=8 and point.marker.size>=8
     assert foot.text==("F",) and point.text==("P",)
-    assert shown.layout.scene.aspectmode=="cube"
-    assert sum(t.type=="cone" for t in shown.data)==3
+    from figure import display_plane
+    import view3d
+    data = {}
+    monkeypatch.setattr(view3d, "orbit_canvas", lambda **kwargs: data.update(kwargs))
+    display_plane(shown, "projection")
+    assert data["revision"] == "projection"
+    assert any(trace.get("polygons") for trace in data["traces"])
+    assert any(trace["name"].startswith("d = ") for trace in data["traces"])
+    assert not any(trace.name.startswith("d = ") for trace in hidden.data)
     corner=traces["Rechter Winkel"]
     sides=np.diff(np.column_stack((corner.x,corner.y,corner.z)),axis=0)
     assert sides[0]@sides[1]==pytest.approx(0,abs=1e-8)

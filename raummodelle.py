@@ -6,9 +6,9 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from figure import diagram, display_plane, finish_scene, path
+from figure import diagram, display_plane, path, BLUE, MINT, GOLD
 from geometry import Task as PlaneTask, Vec
-from plot_style import BLUE, GOLD, MINT, fixed_chart
+from plot_style import fixed_chart
 from surfaces import surface
 
 
@@ -39,9 +39,7 @@ class RaumModell:
             c, u, v = map(np.asarray, (center, u, v))
             corners = [c+i*u+j*v for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]]
             mesh = surface(corners, [[0,1,2,3]], name, [color])
-            mesh.opacity = .35
             fig.add_trace(mesh)
-            path(fig, corners+[corners[0]], name+" · Rand", color, 1.5)
 
         def vector(name, tip, color):
             line(name, [(0,0,0),tip], color)
@@ -132,4 +130,4 @@ class RaumModell:
             flat.update_yaxes(scaleanchor="x",scaleratio=1)
             fixed_chart(flat,"flat:"+key)
         else:
-            display_plane(finish_scene(fig),key)
+            display_plane(fig,key)
