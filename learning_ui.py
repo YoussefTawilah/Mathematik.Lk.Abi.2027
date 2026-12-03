@@ -6,6 +6,7 @@ from catalog import ACTIVE
 from circles import circles, circle_plot, IDEAS as CIRCLE
 from extensions import additional
 from space import spatial, IDEAS as SPACE
+from lernplots import Lot
 from errors import CATEGORIES, entries, save, status, local_tracker
 from geometry import FREE, AID
 from view3d import show
@@ -178,7 +179,10 @@ def lesson(topic):
 
 
 def render_exercise(ex, topic, mode, seed, reveal, uncover):
-    left, right = st.columns([1, 1])
+    if topic == "Abstand Punkt–Gerade":
+        left, right = st.container(), st.container()
+    else:
+        left, right = st.columns([1, 1])
     with left:
         st.subheader(f"Aufgabe · {sum(p[1] for p in ex.parts)} BE")
         st.write(math_text(ex.given))
@@ -193,7 +197,15 @@ def render_exercise(ex, topic, mode, seed, reveal, uncover):
         )
         flat = planar and st.toggle("Draufsicht (2D)", key="planar_view")
         fig = circle_plot(ex, reveal, flat=flat) if planar else chart(ex, reveal)
-        show(fig, f"{topic}:{mode}:{seed}", flat=bool(flat))
+        if topic == "Abstand Punkt–Gerade":
+            paths = {name: points for name,points,_ in ex.traces}
+            start,end = paths["g"]
+            Lot(paths["P"][0],(start+end)/2,(end-start)/8).display(f"{topic}:{mode}:{seed}",reveal)
+            if reveal and "Spiegelpunkt" in paths:
+                with st.expander("Spiegelpunkt im Raum"):
+                    show(fig, f"Spiegelung:{mode}:{seed}")
+        else:
+            show(fig, f"{topic}:{mode}:{seed}", flat=bool(flat))
     if reveal:
         st.subheader("Lösungsweg")
         for letter, (_, be, steps) in zip("abcdef", ex.parts):

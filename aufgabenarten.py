@@ -6,6 +6,7 @@ import sympy as sp
 
 from geometry import AID
 from oberstufe import Task, X
+from lernplots import Area, Lot, Normal, Binomial
 
 ARTEN = ("Berechnen", "Rückwärts bestimmen", "Aussage prüfen")
 MIX = "Aufgabenarten im Wechsel"
@@ -71,6 +72,15 @@ def build(unit, mode, seed):
             + (r"=" if check == value else r"\ne")
             + rf"{L(value)}",
         )
+    if unit == "1.23":
+        task.visual = Area(X, a*X, 0, (0,b))
+    elif unit == "2.9":
+        task.visual = Lot((1,a,b),(0,0,0),(1,0,0))
+    elif unit in ("3.5","3.6"):
+        task.visual = Binomial(2,float(a/(20*b)),2 if unit=="3.5" else 1,2)
+    elif unit == "3.9":
+        task.visual = Normal(float(b),float(a),float(b),float(b+2))
+    task.visual_after_solution = kind!=0
     return task
 
 
@@ -78,6 +88,7 @@ def check_reasoning(unit, a, b, rng):
     if unit == "2.9":
         shift = rng.choice([0, b])
         task = Task(rf"P=({a},{b},1),\quad g(s)=(s,0,0),\quad F=({a + shift},0,0)")
+        task.visual = Lot((a,b,1),(0,0,0),(1,0,0),float(a+shift))
         task.ask(
             "Beurteilen Sie die Behauptung, F sei der nächste Geradenpunkt zu P. Begründen Sie geometrisch.",
             3,
@@ -115,6 +126,7 @@ def check_reasoning(unit, a, b, rng):
             "Die beiden gleich großen Dreiecke haben entgegengesetzte Vorzeichen in der Bilanz. Beim Flächeninhalt werden ihre Beträge addiert.",
             rf"\int_{{-{b}}}^{{{b}}}f(x)\,dx=0,\quad A=2\cdot\tfrac12\cdot{b}\cdot{a * b}={a * b * b}",
         )
+        task.visual = Area(X,a*X,0,(-b,0,b))
         task.curve("f", a * X, -b, b)
     return task
 

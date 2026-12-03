@@ -1,5 +1,6 @@
 import streamlit as st
 from geometry import AID, FREE
+from lernplots import draw
 from learning_ui import note_form
 from transfer import new_seed
 from view3d import integer_axes
@@ -34,7 +35,9 @@ def course_lesson(group, topic, build, show_title=True, *, advance=new_seed, kin
         reveal = True
         sessions[key] = (seed, reveal)
     fig = task.plot(reveal)
-    if fig.data:
+    if task.visual is not None and (reveal or not task.visual_after_solution):
+        draw(task.visual, f"{topic}:{mode}:{seed}", reveal)
+    elif fig.data:
         integer_axes(fig)
         if (
             topic.startswith(("1.6.7 ", "1.6.16 "))

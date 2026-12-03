@@ -1,5 +1,6 @@
 """Gezielte Aufgaben für einzelne Blätter der Themenstruktur."""
 
+from lernplots import Area, Lot
 from random import Random
 import sympy as s
 from geometry import AID
@@ -187,6 +188,8 @@ def build(number, mode, seed):
                 if stock
                 else rf"\int_0^{{{end}}}{L(rate)}\,dx={L(delta)},\qquad\int_0^{{{end}}}|{L(rate)}|\,dx={L(total)}",
             )
+            if not (stock or velocity):
+                task.visual = Area(X, rate, 0, (0,b,end))
             task.curve("Rate" if stock or velocity else "f", rate, 0, end)
     elif number.startswith("2."):
         task = geometry_task(number, a, b, k)
@@ -223,6 +226,7 @@ def geometry_task(number, a, b, k):
             rf"t={b},\quad S=({b},0,{k})",
         )
     elif number == "2.3.5":
+        task.visual = Lot((a,b,k),(0,0,0),(1,0,0))
         task.given = rf"P=({a},{b},{k}),\quad g(t)=(t,0,0)"
         q(
             "Notieren Sie den Abstand in mathematischer Schreibweise und bestimmen Sie ihn.",

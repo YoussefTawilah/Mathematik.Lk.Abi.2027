@@ -7,6 +7,7 @@ import numpy as np
 import plotly.graph_objects as go
 import sympy as s
 
+from lernplots import Area, Binomial, Normal
 from geometry import AID
 
 X = s.Symbol("x", real=True)
@@ -82,6 +83,9 @@ class Task:
     figures: list = field(default_factory=list)
     parts: list = field(default_factory=list)
 
+    visual: object = None
+    visual_after_solution: bool = False
+
     def ask(self, prompt, marks, explanation, formula):
         self.parts.append((prompt, marks, explanation, formula))
 
@@ -95,9 +99,11 @@ class Task:
             [trace for hidden, trace in self.figures if reveal or not hidden]
         )
         fig.update_layout(
-            margin=dict(l=12, r=12, t=12, b=18),
-            height=380,
-            legend=dict(orientation="h"),
+            margin=dict(l=12, r=15, t=18, b=12),
+            height=420,
+            template="plotly_white",
+            colorway=["#155579", "#A94920", "#00756B", "#644887"],
+            legend=dict(orientation="h",y=-.18),
         )
         return fig
 
@@ -402,6 +408,7 @@ def integral(topic, a, b, k):
     elif topic == "Fläche zwischen Graphen":
         f = X * (b - X) + k
         task.given = rf"f(x)={L(f)},\quad g(x)={k}"
+        task.visual = Area(X, f, k, (0,b))
         task.curve("g", k, lo, hi)
         q(
             "Berechnen Sie den eingeschlossenen Flächeninhalt.",
@@ -425,7 +432,9 @@ def integral(topic, a, b, k):
             rf"V=\pi\int_0^{{{hi}}} f(x)^2\,dx={L(s.pi * s.integrate(f**2, (X, 0, hi)))}",
         )
     elif topic == "Bestimmtes Integral":
-        f = a * (X - b * k / (k + 2))
+        zero = b*k/(k+2)
+        f = a * (X - zero)
+        task.visual = Area(X, f, 0, (0,zero,b))
         task.given = rf"f(x)={L(f)}"
         q(
             f"Berechnen und deuten Sie das bestimmte Integral auf [0; {hi}].",
@@ -618,6 +627,7 @@ def statistics(topic, mode, seed):
                 rf"X\in\{{0,\ldots,{n}\}},\quad P(Y={mu})=0",
             )
         else:
+            task.visual = Normal(float(mu),float(sigma),float(lo),float(hi),"g")
             zl, zh = (lo - mu) / sigma, (hi - mu) / sigma
             prob = (s.erf(zh / s.sqrt(2)) - s.erf(zl / s.sqrt(2))) / 2
             task.ask(
@@ -643,6 +653,8 @@ def statistics(topic, mode, seed):
             ),
         )
     )
+    if topic in ("Einzelwahrscheinlichkeit","Kumulierte Wahrscheinlichkeit"):
+        task.visual = Binomial(int(n),float(p),k if topic=="Einzelwahrscheinlichkeit" else 0,k)
     if topic == "Bernoulli-Kette und Parameter":
         task.ask(
             "Definieren Sie eine passende Zufallsgröße und begründen Sie die Verteilung.",
