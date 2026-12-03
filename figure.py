@@ -71,7 +71,7 @@ def finish_scene(fig, normal=None):
                                   tickfont=dict(size=14,color="#CBDAE6"),showspikes=False)
     annotations=[]
     for trace in fig.data:
-        if trace.type=="scatter3d" and trace.mode=="markers+text":
+        if trace.type=="scatter3d" and trace.mode=="markers+text" and trace.name:
             annotations.append(dict(x=trace.x[0],y=trace.y[0],z=trace.z[0],text=trace.text[0],
                                     xshift=12,yshift=12,showarrow=False,bgcolor=BG,
                                     font=dict(size=16,color=TEXT)))
