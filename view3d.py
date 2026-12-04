@@ -81,5 +81,5 @@ def integer_axes(fig):
         lo, hi = min([0, *values]), max([0, *values])
         step = max(1, int(np.ceil((hi-lo)/8)))
         pad = max(.08*(hi-lo), .2)
-        update(range=[lo-pad, hi+pad], tick0=0, dtick=step, tickformat="d",
+        update(range=[lo-pad, hi+pad], tick0=0, dtick=step, tickformat="d", hoverformat=".5~g",
                zeroline=True, zerolinewidth=2, zerolinecolor="#647786")

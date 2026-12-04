@@ -57,7 +57,7 @@ class Area:
                 showarrow=False,
             )
             values.append(abs(contribution) if absolute else contribution)
-        xs = np.linspace(float(self.cuts[0]), float(self.cuts[-1]), 241)
+        xs = np.linspace(float(self.cuts[0]), float(self.cuts[-1]), 1601)
         for expr, name, color in [(self.f, "f", BLUE), (self.g, "g", ORANGE)]:
             if name == "g" and expr == 0:
                 continue
@@ -138,9 +138,9 @@ class Normal:
         xs = np.linspace(
             min(self.mu - 4 * self.sigma, self.low),
             max(self.mu + 4 * self.sigma, self.high),
-            401,
+            1601,
         )
-        event = np.linspace(self.low, self.high, 151)
+        event = np.linspace(self.low, self.high, 801)
         fig = go.Figure()
         fig.add_scatter(
             x=event,

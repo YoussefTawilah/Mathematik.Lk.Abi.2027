@@ -91,7 +91,7 @@ class Task:
         self.parts.append((prompt, marks, explanation, formula))
 
     def curve(self, name, expr, lo, hi, *, solution=False):
-        xs = np.linspace(float(lo), float(hi), 201)
+        xs = np.linspace(float(lo), float(hi), 1601)
         ys = np.broadcast_to(s.lambdify(X, expr, "numpy")(xs), xs.shape)
         self.figures.append((solution, go.Scatter(x=xs, y=ys, name=name, mode="lines")))
 
