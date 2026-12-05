@@ -197,14 +197,16 @@ def analysis(topic, mode, seed):
                 f"Bestimmen Sie die momentane Änderungsrate bei x = {c} und deuten Sie diese.",
                 2,
                 "Setze die Stelle in die erste Ableitung ein. Das Ergebnis ist die Tangentensteigung.",
-                rf"f'(x)={L(s.diff(f, X))},\quad f'({c})={L(s.diff(f, X).subs(X, c))}",
+                rf"f'(x)={L(s.diff(f, X))},\quad f'({c})=2\cdot {a}\cdot({c}-{b}),\quad f'({c})={L(s.diff(f, X).subs(X, c))}",
             )
         if topic in ("Tangente", "Normale"):
             q(
                 f"Ermitteln Sie die Gleichung der {topic} und ihren Anstiegswinkel im Bereich von −90° bis 90°.",
                 3,
                 "Nutze die Punkt-Steigungs-Form. Bei der Normalen ist die Steigung der negative Kehrwert der Tangentensteigung.",
-                rf"y={L(line)},\quad \alpha=\arctan\left({L(m)}\right)\approx {float(s.deg(s.atan(m))):.2f}^\circ",
+                rf"f({c})={a}({c}-{b})^2+{k}={L(y)},\quad "
+                + (rf"m_N=-\frac{{1}}{{{L(s.diff(f,X).subs(X,c))}}}={L(m)},\quad " if topic=="Normale" else "")
+                + rf"y-{L(y)}=\left({L(m)}\right)(x-{c}),\quad y={L(line)},\quad \alpha=\arctan\left({L(m)}\right)\approx {float(s.deg(s.atan(m))):.2f}^\circ",
             )
         if topic == "Lineare Näherung":
             z = c + s.Rational(1, 10)
@@ -299,12 +301,12 @@ def analysis(topic, mode, seed):
             f"Berechnen Sie ausgehend von x₀ = {c} den ersten Newton-Schritt zur positiven Nullstelle.",
             3,
             "Die Tangente im Startpunkt schneidet die x-Achse beim nächsten Näherungswert.",
-            rf"x_1=x_0-\frac{{f(x_0)}}{{f'(x_0)}}={L(z)}",
+            rf"f({c})={c}^2-{d}={L(f.subs(X,c))},\quad f'({c})=2\cdot {c}={2*c},\quad x_1={c}-\frac{{{L(f.subs(X,c))}}}{{{2*c}}},\quad x_1={L(z)}",
         )
         z2 = z - f.subs(X,z) / s.diff(f,X).subs(X,z)
         q("Führen Sie einen zweiten Schritt aus. Beurteilen Sie die Verbesserung anhand der Residuen.", 3,
           "Setze den ersten Näherungswert in dieselbe Vorschrift ein. Der Betrag des Funktionswerts sinkt.",
-          rf"x_2={L(z2)},\quad |f(x_2)|\approx {float(abs(f.subs(X,z2))):.4g} < |f(x_1)|\approx {float(abs(f.subs(X,z))):.4g}")
+          rf"x_2={L(z)}-\frac{{{L(f.subs(X,z))}}}{{{L(2*z)}}},\quad x_2={L(z2)},\quad |f(x_2)|\approx {float(abs(f.subs(X,z2))):.4g} < |f(x_1)|\approx {float(abs(f.subs(X,z))):.4g}")
         hi = max(hi,c+1)
         task.curve("Tangente", f.subs(X, c) + 2 * c * (X - c), 0, hi, solution=True)
     elif topic == "Funktionsschar und Ortskurve":

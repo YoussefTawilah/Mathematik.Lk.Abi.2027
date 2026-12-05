@@ -167,16 +167,19 @@ if reveal:
         "Setze den Geradenterm in die Ebenengleichung ein. Das Skalarprodukt mit der Normalen ergibt eine Gleichung für t."
     )
     t = sp.Symbol("t")
-    st.latex(
-        rf"\vec n\cdot(\vec p+t\vec n)=k\quad\Rightarrow\quad {sp.latex(n.dot(p) + t * n.dot(n))}={task.k}\quad\Rightarrow\quad t={sp.latex(task.parameter)}"
-    )
-    st.latex(
-        rf"\vec f=\vec p+\left({sp.latex(task.parameter)}\right)\vec n\quad\Rightarrow\quad F{coords(task.foot)}"
-    )
+    from rechenwege import isolate
+    st.latex(r"\vec n\cdot(\vec p+t\vec n)=k")
+    for row in isolate(n.dot(p) + t * n.dot(n), t, task.k):
+        st.latex(row)
+    st.markdown("**Lotfußpunkt einsetzen**")
+    st.latex(rf"\vec f={sp.latex(p)}+\left({sp.latex(task.parameter)}\right){sp.latex(n)}")
+    st.latex(rf"\vec f={sp.latex(p)}+{sp.latex(task.parameter*n)}")
+    st.latex(rf"F{coords(task.foot)}")
     st.markdown("**3 · Länge der Lotstrecke berechnen**")
-    st.latex(
-        rf"d(P,E)=\|\vec p-\vec f\|=\left\|{sp.latex(p - task.foot)}\right\|={sp.latex(task.distance)}"
-    )
+    st.latex(rf"\overrightarrow{{FP}}={sp.latex(p)}-{sp.latex(task.foot)}={sp.latex(p-task.foot)}")
+    squares = "+".join(rf"\left({sp.latex(v)}\right)^2" for v in p-task.foot)
+    st.latex(rf"d(P,E)=\sqrt{{{squares}}}")
+    st.latex(rf"d(P,E)=\sqrt{{{sp.latex((p-task.foot).dot(p-task.foot))}}}={sp.latex(task.distance)}")
     if mode == AID:
         st.write(
             "Der Abstand beträgt rund "

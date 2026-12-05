@@ -213,8 +213,10 @@ def render_exercise(ex, topic, mode, seed, reveal, uncover):
         st.subheader("Lösungsweg")
         for letter, (_, be, steps) in zip("abcdef", ex.parts):
             st.markdown(f"**Teil {letter} · {be} BE**")
-            for step in steps:
-                st.write(math_text(step))
+            lines = [line for step in steps for line in re.split(r"(?<=\.)\s+(?=[A-ZÄÖÜ])|(?<=BE\))\.\s+", step)]
+            for index, line in enumerate(lines, 1):
+                st.caption(f"Schritt {index}")
+                st.write(math_text(line))
         st.caption(
             "Eigener Bewertungsvorschlag · Gleichwertige Lösungswege sind möglich."
         )

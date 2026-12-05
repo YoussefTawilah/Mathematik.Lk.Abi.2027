@@ -233,7 +233,7 @@ def geometry_task(number, a, b, k):
             "Notieren Sie den Abstand in mathematischer Schreibweise und bestimmen Sie ihn.",
             2,
             "Der Lotfuß auf der x-Achse besitzt dieselbe x-Koordinate wie P. Die beiden übrigen Komponenten liefern die Länge des Lots.",
-            rf"d(P,g)=\sqrt{{{b}^2+{k}^2}}={L(s.sqrt(b * b + k * k))}",
+            rf"F=({a},0,0),\quad \overrightarrow{{FP}}=({a}-{a},{b}-0,{k}-0),\quad d(P,g)=\sqrt{{{b}^2+{k}^2}}={L(s.sqrt(b * b + k * k))}",
         )
     elif int(a + b + k) % 3 == 1:
         task.given = rf"\text{{Bewässerungsfläche: }}(x-{a})^2+(y-{b})^2\le {(k + 1) ** 2},\quad \text{{Weg: }}y={b + 1}\quad (\mathrm m)"
@@ -250,7 +250,7 @@ def geometry_task(number, a, b, k):
             "Entscheiden Sie, ob und wo die Flugroute die unbegrenzte Kontrollfläche durchquert. Begründen Sie Ihren Ansatz.",
             3,
             "Setze die Bahnkoordinaten in die Ebenengleichung ein. Der positive Zeitparameter gehört zur Flugroute.",
-            rf"2t={2 * b},\quad t={b},\quad S=({b},{b},{k + b})",
+            rf"t+t={2*b},\quad 2t={2 * b},\quad \frac{{2t}}{{2}}=\frac{{{2*b}}}{{2}},\quad t={b},\quad S=({b},{b},{k + b})",
         )
     else:
         task.given = rf"P=({a},{b},{k}),\quad \text{{Kabelverlauf }}K(t)=(t,0,0),\quad t\in\mathbb R\quad(\mathrm m)"

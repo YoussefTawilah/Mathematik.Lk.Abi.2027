@@ -1,4 +1,5 @@
 import streamlit as st
+from rechenwege import formula_rows
 from geometry import AID, FREE
 from lernplots import draw
 from learning_ui import note_form
@@ -66,7 +67,8 @@ def render_lesson(group, topic, build, show_title=True, advance=new_seed, kind_l
         for i, (_, marks, why, formula) in enumerate(task.parts):
             st.markdown(f"**Teil {chr(97 + i)} · {marks} BE**")
             st.write(why)
-            if formula:
-                st.latex(formula)
+            for step, row in enumerate(formula_rows(formula), 1):
+                st.caption(f"Schritt {step}")
+                st.latex(row)
         st.caption("Eigene Übungsaufgabe und BE-Verteilung.")
         note_form(topic, mode, seed, reference=task.parts[0][2])

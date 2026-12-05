@@ -1,6 +1,7 @@
 """Direkte, inverse und prüfende Aufgaben zu einem gemeinsamen Modell je Thema."""
 
 from random import Random
+from rechenwege import isolate, substituted, setup_rows
 
 import sympy as sp
 import plotly.graph_objects as go
@@ -48,7 +49,7 @@ def build(unit, mode, seed):
             f"Bestimmen Sie {output}. Begründen Sie Ihren Ansatz.",
             3,
             method,
-            rf"y(t)={L(expr)},\quad y({a})={L(value)}",
+            "\n".join([rf"y(t)={L(expr)}", rf"y({a})={substituted(expr,t,a)}", rf"y({a})={L(value)}"]),
         )
     elif kind == 1:
         task.given += rf",\quad y={L(value)}"
@@ -56,7 +57,7 @@ def build(unit, mode, seed):
             f"Für {output} wurde der Wert y angegeben. Bestimmen Sie {parameter} t. {domain}",
             4,
             method + " " + inverse,
-            rf"{L(expr)}={L(value)}\quad\Longrightarrow\quad t={a}",
+            "\n".join(isolate(expr, t, value)),
         )
     else:
         candidate = a if rng.choice([False, True]) else a + 1
@@ -72,10 +73,12 @@ def build(unit, mode, seed):
                 if check == value
                 else "Die Behauptung widerspricht dem gegebenen Wert."
             ),
-            rf"y({candidate})={L(check)}"
+            rf"y(t)={L(expr)}" + "\n" + rf"y({candidate})={substituted(expr,t,candidate)}" + "\n" + rf"y({candidate})={L(check)}"
             + (r"=" if check == value else r"\ne")
             + rf"{L(value)}",
         )
+    prompt, marks, why, calculation = task.parts[0]
+    task.parts[0] = (prompt, marks, why, setup_rows(unit, b) + "\n" + calculation)
     if unit.startswith("2."):
         task.visual = RaumModell(unit,int(a),int(b),kind,int(candidate) if candidate is not None else None)
         return task
@@ -106,7 +109,7 @@ def check_reasoning(unit, a, b, rng):
                 if shift == 0
                 else "Das Skalarprodukt ist ungleich null. F ist kein Lotfuß."
             ),
-            rf"(F-P)\cdot (1,0,0)=({shift},-{b},-1)\cdot(1,0,0)={shift}",
+            rf"F-P=({a+shift}-{a},0-{b},0-1),\quad F-P=({shift},-{b},-1),\quad (F-P)\cdot(1,0,0)={shift}\cdot1+(-{b})\cdot0+(-1)\cdot0={shift}",
         )
     elif unit == "3.3":
         both = a
@@ -127,7 +130,7 @@ def check_reasoning(unit, a, b, rng):
                 if only_a == only_b
                 else "Hier unterscheiden sie sich."
             ),
-            rf"P(A\mid B)={sp.latex(both / (both + only_b))},\quad P(B\mid A)={sp.latex(both / (both + only_a))}",
+            rf"P(A\mid B)=\frac{{{both}}}{{{both+only_b}}}={sp.latex(both / (both + only_b))},\quad P(B\mid A)=\frac{{{both}}}{{{both+only_a}}}={sp.latex(both / (both + only_a))}",
         )
     else:
         task = Task(rf"f(x)={a}x,\quad x\in[-{b},{b}]")
@@ -153,14 +156,14 @@ def tangent(a, b, kind, rng):
             f"Bestimmen Sie die Tangente bei x = {a}.",
             3,
             "Berechne Punkthöhe und Steigung. Setze beides in die Punkt-Steigungs-Form ein.",
-            rf"f'({a})={m},\quad f({a})={y},\quad T(x)={sp.latex(line)}",
+            rf"f'(x)=2x,\quad f'({a})=2\cdot {a}={m},\quad f({a})={a}^2+{b}={y},\quad T(x)={m}(x-{a})+{y},\quad T(x)={sp.latex(line)}",
         )
     elif kind == 1:
         task.ask(
             f"An welcher Stelle hat die Tangente die Steigung {m}? Bestimmen Sie den Berührpunkt.",
             3,
             "Setze die Ableitung gleich der gesuchten Steigung. Setze die erhaltene Stelle in f ein.",
-            rf"2x={m}\Rightarrow x={a},\quad P({a}\mid {y})",
+            rf"2x={m},\quad \frac{{2x}}{{2}}=\frac{{{m}}}{{2}},\quad x={a},\quad f({a})={a}^2+{b}={y},\quad P({a}\mid {y})",
         )
     else:
         offset = rng.choice([0, 1, -1])
@@ -174,7 +177,7 @@ def tangent(a, b, kind, rng):
                 if offset == 0
                 else "Die Höhen unterscheiden sich."
             ),
-            rf"f'(x)={m}\Rightarrow x={a},\quad f({a})={y},\quad g({a})={y + offset}",
+            rf"f'(x)=2x,\quad g'(x)={m},\quad 2x={m},\quad \frac{{2x}}{{2}}=\frac{{{m}}}{{2}},\quad x={a},\quad f({a})={y},\quad g({a})={y + offset}",
         )
         task.curve("g", line + offset, -5, max(10,int(a)+2))
     task.curve("f", f, -5, max(10,int(a)+2))
