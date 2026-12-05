@@ -8,7 +8,7 @@ from oberstufe import PLAN as COURSE_PLAN
 from course_ui import course_lesson
 from aufgabenarten import MIX
 from lesson_screen import mixed_lesson
-from vertiefung import FACH, TRANSFER, UEBUNGEN, build as build_extra
+from vertiefung import FACH, TRANSFERAUSWAHL, UEBUNGEN, build as build_extra
 from wochenplan import show as show_plan
 from catalog import ACTIVE
 from curriculum import PLAN, BASE
@@ -36,9 +36,9 @@ if "retry" in st.session_state:
     saved, mode, seed = st.session_state.pop("retry")
     number = next((n for n in TARGET if LABELS[n] == saved), None)
     variant = next((key for key, (title, _, _) in BUNDLES.items() if saved == f"{title} · {MIX}"), None)
-    if saved in TRANSFER.values():
-        group = next(k for k,v in TRANSFER.items() if v == saved)
-        st.session_state.update(page="Transferaufgaben", transfer_group=group)
+    if any(saved in topics for topics in TRANSFERAUSWAHL.values()):
+        group = next(k for k,topics in TRANSFERAUSWAHL.items() if saved in topics)
+        st.session_state.update(page="Transferaufgaben", transfer_group=group, **{f"transferfall:{group}":saved})
     elif saved in UEBUNGEN.values():
         unit = next(k for k,v in UEBUNGEN.items() if v == saved)
         group = unit.split(".")[0]
@@ -67,9 +67,15 @@ if page == "Lernplan":
     st.stop()
 if page == "Transferaufgaben":
     st.title("Transferaufgaben")
+    with st.expander("Vergleich mit einer Originalprüfung"):
+        st.markdown("Die Übungen sind eigene, kürzere Aufgabenserien mit wechselnden Zahlen. "
+                    "Den vollständigen zweiten Prüfungsteil findest du hier: "
+                    "[Mathe-Abitur Sachsen-Anhalt 2024 · erhöhtes Niveau · Teil 2 (PDF)]"
+                    "(https://www.bildung-lsa.de/files/7b813937649657c8710d2f97f06bb735/2024_Ma_eAN_Aufgaben_Teil2_V_.pdf)")
     group = st.sidebar.selectbox("Fachgebiet", list(FACH), format_func=FACH.get, key="transfer_group")
-    st.subheader(TRANSFER[group])
-    course_lesson(FACH[group], TRANSFER[group], build_extra, show_title=False)
+    topic = st.sidebar.selectbox("Aufgabe", TRANSFERAUSWAHL[group], key=f"transferfall:{group}")
+    st.subheader(topic)
+    course_lesson(FACH[group], topic, build_extra, show_title=False)
     st.stop()
 if page == TRACKER:
     tracker()

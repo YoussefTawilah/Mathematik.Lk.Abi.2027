@@ -20,6 +20,15 @@ TRANSFER = {"1": "Regenbecken dimensionieren", "2": "Kürzester Anschluss an ein
             "3": "Ein Warnsignal beurteilen"}
 
 
+from pruefungsmodelle import FAMILIEN, generate
+
+UEBUNGEN.update({unit: regular for unit,(regular,_,_) in FAMILIEN.items()})
+TRANSFERAUSWAHL = {
+    group: [original, *(transfer for unit,(_,transfer,_) in FAMILIEN.items() if unit.startswith(group+"."))]
+    for group, original in TRANSFER.items()
+}
+
+
 def rate_task(a, b, transfer, offset):
     end = 2*b
     rate = a*(b-X)
@@ -91,6 +100,8 @@ def signal_task(a, b, transfer, offset):
 
 
 def build(topic, mode, seed):
+    if any(topic in (regular, transfer) for regular,transfer,_ in FAMILIEN.values()):
+        return generate(topic, mode, seed)
     rng = Random(seed)
     upper = 9 if mode == AID else 4
     a, b = [sp.Integer(rng.randint(2,upper)) for _ in range(2)]

@@ -262,7 +262,8 @@ def draw(spec, key, reveal):
     from figure import diagram, display_plane
 
     from raummodelle import RaumModell
-    if isinstance(spec, RaumModell):
+    from pruefungsmodelle import Raumskizze
+    if isinstance(spec, (RaumModell, Raumskizze)):
         spec.display(key,reveal)
         return
     if isinstance(spec, PlaneTask):
