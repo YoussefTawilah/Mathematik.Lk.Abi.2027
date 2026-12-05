@@ -8,6 +8,8 @@ from oberstufe import PLAN as COURSE_PLAN
 from course_ui import course_lesson
 from aufgabenarten import MIX
 from lesson_screen import mixed_lesson
+from vertiefung import FACH, TRANSFER, UEBUNGEN, build as build_extra
+from wochenplan import show as show_plan
 from catalog import ACTIVE
 from curriculum import PLAN, BASE
 from figure import diagram, display_plane
@@ -34,7 +36,15 @@ if "retry" in st.session_state:
     saved, mode, seed = st.session_state.pop("retry")
     number = next((n for n in TARGET if LABELS[n] == saved), None)
     variant = next((key for key, (title, _, _) in BUNDLES.items() if saved == f"{title} · {MIX}"), None)
-    if variant:
+    if saved in TRANSFER.values():
+        group = next(k for k,v in TRANSFER.items() if v == saved)
+        st.session_state.update(page="Transferaufgaben", transfer_group=group)
+    elif saved in UEBUNGEN.values():
+        unit = next(k for k,v in UEBUNGEN.items() if v == saved)
+        group = unit.split(".")[0]
+        st.session_state.update(page="Inhaltsverzeichnis", group=group,
+                                **{f"bundle:{group}":unit, f"training:{unit}":"Vertiefung"})
+    elif variant:
         group = variant.split(".")[0]
         st.session_state.update(page="Inhaltsverzeichnis", group=group,
                                 **{f"bundle:{group}":variant, f"training:{variant}":MIX})
@@ -51,7 +61,16 @@ if "retry" in st.session_state:
         st.session_state[f"seed_{mode}"] = seed
         st.session_state[f"reveal_{mode}"] = False
 
-page = st.sidebar.radio("Navigation", ["Inhaltsverzeichnis",TOOLS,TRACKER],key="page")
+page = st.sidebar.radio("Navigation", ["Inhaltsverzeichnis","Transferaufgaben","Lernplan",TOOLS,TRACKER],key="page")
+if page == "Lernplan":
+    show_plan()
+    st.stop()
+if page == "Transferaufgaben":
+    st.title("Transferaufgaben")
+    group = st.sidebar.selectbox("Fachgebiet", list(FACH), format_func=FACH.get, key="transfer_group")
+    st.subheader(TRANSFER[group])
+    course_lesson(FACH[group], TRANSFER[group], build_extra, show_title=False)
+    st.stop()
 if page == TRACKER:
     tracker()
     st.stop()
@@ -69,7 +88,14 @@ else:
     st.title(heading)
     with st.expander("Erklärung und Rechenbeispiel"):
         st.markdown(explanation)
-    training = st.radio("Training", [MIX, "Einzelnes Lernziel"], horizontal=True, key=f"training:{unit}")
+    options = [MIX, "Einzelnes Lernziel"]
+    if unit in UEBUNGEN:
+        options.append("Vertiefung")
+    training = st.radio("Training", options, horizontal=True, key=f"training:{unit}")
+    if training == "Vertiefung":
+        st.subheader(UEBUNGEN[unit])
+        course_lesson(FACH[group], UEBUNGEN[unit], build_extra, show_title=False)
+        st.stop()
     if training == MIX:
         mixed_lesson(LABELS[group].split(" ", 1)[1], unit, heading)
         st.stop()

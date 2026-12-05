@@ -189,6 +189,7 @@ class Lot:
     anchor: object
     direction: object
     initial: float = 0
+    segment: tuple | None = None
 
     def coordinates(self):
         p, a, u = [
@@ -231,6 +232,13 @@ class Lot:
             )
 
         trace("g", [a + lo * u, a + hi * u], BLUE)
+        if self.segment is not None:
+            start, end = self.segment
+            trace("Zulässiger Abschnitt", [a+start*u,a+end*u], TEAL)
+            trace("Abschnittsende", [a+end*u], TEAL, "markers")
+            if reveal:
+                nearest = a + np.clip(t0,start,end)*u
+                trace("Kürzester zulässiger Anschluss", [p,nearest], ORANGE)
         trace("P", [p], BLUE, "markers")
         trace("Q", [q], ORANGE, "markers")
         trace("PQ", [p, q], ORANGE)
