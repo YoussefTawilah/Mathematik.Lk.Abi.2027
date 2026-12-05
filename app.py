@@ -9,6 +9,7 @@ from course_ui import course_lesson
 from aufgabenarten import MIX
 from lesson_screen import mixed_lesson
 from vertiefung import FACH, TRANSFERAUSWAHL, UEBUNGEN, build as build_extra
+from aufgabenserien import TITEL as SERIEN, build as build_series
 from wochenplan import show as show_plan
 from catalog import ACTIVE
 from curriculum import PLAN, BASE
@@ -36,7 +37,10 @@ if "retry" in st.session_state:
     saved, mode, seed = st.session_state.pop("retry")
     number = next((n for n in TARGET if LABELS[n] == saved), None)
     variant = next((key for key, (title, _, _) in BUNDLES.items() if saved == f"{title} · {MIX}"), None)
-    if any(saved in topics for topics in TRANSFERAUSWAHL.values()):
+    if saved in SERIEN.values():
+        group = next(key for key, title in SERIEN.items() if title == saved)
+        st.session_state.update(page="Mehrteilige Aufgaben", serie_group=group)
+    elif any(saved in topics for topics in TRANSFERAUSWAHL.values()):
         group = next(k for k,topics in TRANSFERAUSWAHL.items() if saved in topics)
         st.session_state.update(page="Transferaufgaben", transfer_group=group, **{f"transferfall:{group}":saved})
     elif saved in UEBUNGEN.values():
@@ -61,7 +65,11 @@ if "retry" in st.session_state:
         st.session_state[f"seed_{mode}"] = seed
         st.session_state[f"reveal_{mode}"] = False
 
-page = st.sidebar.radio("Navigation", ["Inhaltsverzeichnis","Transferaufgaben","Lernplan",TOOLS,TRACKER],key="page")
+page = st.sidebar.radio("Navigation", ["Inhaltsverzeichnis","Transferaufgaben","Mehrteilige Aufgaben","Lernplan",TOOLS,TRACKER],key="page")
+if page == "Mehrteilige Aufgaben":
+    group = st.sidebar.selectbox("Fachgebiet", list(FACH), format_func=FACH.get, key="serie_group")
+    course_lesson(FACH[group], SERIEN[group], build_series)
+    st.stop()
 if page == "Lernplan":
     show_plan()
     st.stop()
