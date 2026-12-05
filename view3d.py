@@ -73,7 +73,7 @@ def show(fig,revision,flat=False):
     span=max(1.0,float(np.ptp(xyz,axis=0).max()))
     orbit_canvas(traces=traces,center=center.tolist(),span=span,revision=revision,
                  key="orbit:"+revision,default=None)
-    st.caption("Ziehen zum Drehen · Mausrad zum Zoomen · Helle gestrichelte Kanten liegen hinter einer Fläche")
+    st.caption("Punkt, Gerade oder Fläche antippen für Koordinaten (x | y | z) · Ziehen zum Drehen · Mausrad zum Zoomen · Helle gestrichelte Kanten liegen hinter einer Fläche")
 
 def integer_axes(fig):
     for axis, update in (("x", fig.update_xaxes), ("y", fig.update_yaxes)):

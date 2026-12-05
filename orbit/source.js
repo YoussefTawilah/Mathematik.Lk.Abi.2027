@@ -22,6 +22,7 @@ function draw(){
   });
 }
 function home(){
+  clearPick();
   controls.target.set(0,0,0);
   camera.position.set(2.85,3.2,2.45);
   camera.zoom=1;camera.updateProjectionMatrix();controls.update();draw();
@@ -33,7 +34,7 @@ try{
   controls.enableDamping=false;
   controls.minPolarAngle=.015;controls.maxPolarAngle=Math.PI-.015;
   controls.minDistance=.45;controls.maxDistance=18;
-  controls.addEventListener("change",draw);
+  controls.addEventListener("change",()=>{clearPick();draw();});
   scene.add(new T.HemisphereLight(0xffffff,0xb6bbcc,1.55));
   const light=new T.DirectionalLight(0xfff6dc,2.0);
   light.position.set(3,-4,6);scene.add(light);
@@ -50,7 +51,7 @@ function line(group,points,color,hidden=false,width=1){
     const material=new LineMaterial({color,linewidth:width,depthWrite:false});
     const stroke=new Line2(geometry,material);
     stroke.renderOrder=2;group.add(stroke);
-    return;
+    return stroke;
   }
   const geo=new T.BufferGeometry().setFromPoints(points);
   const style={color,depthWrite:false,depthFunc:hidden?T.GreaterDepth:T.LessEqualDepth};
@@ -88,7 +89,7 @@ function axes(group){
     label(group,["x","y","z"][i],end,.12,true);
   }
 }
-function surface(group,data,vertices,layer){
+function surface(group,data,vertices,layer,targets){
   const edges=new Set();
   data.polygons.forEach((face,index)=>{
     const positions=[];
@@ -101,7 +102,8 @@ function surface(group,data,vertices,layer){
       if(side===T.BackSide)color.multiplyScalar(.66);
       const mat=new T.MeshStandardMaterial({color,side,flatShading:true,roughness:.88,
         transparent:false,opacity:1,depthWrite:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2+4*layer});
-      group.add(new T.Mesh(geo,mat));
+      const mesh=new T.Mesh(geo,mat);
+      group.add(mesh);targets.push(mesh);
     }
     face.forEach((a,i)=>{
       const b=face[(i+1)%face.length],key=[Math.min(a,b),Math.max(a,b)].join(":");
@@ -112,6 +114,11 @@ function surface(group,data,vertices,layer){
     });
   });
 }
+function clearPick(){
+  coords.textContent="";
+  const indicator=root?.getObjectByName("selection");
+  if(indicator?.visible){indicator.visible=false;draw();}
+}
 function clearScene(){
   if(!root)return;
   root.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
@@ -121,17 +128,20 @@ function render(data){
   if(!renderer)return;
   clearScene();root=new T.Group();scene.add(root);
   mid=new T.Vector3(...data.center);span=data.span;axes(root);
-  const markers=[];
+  const targets=[];
+  const indicator=new T.Mesh(new T.SphereGeometry(.014,12,10),new T.MeshBasicMaterial({color:0xcb2366}));
+  indicator.name="selection";indicator.visible=false;root.add(indicator);
   data.traces.forEach((trace,index)=>{
     const group=new T.Group();root.add(group);
     const vs=trace.points.map(vec),color=trace.color||palette[index%palette.length];
-    if(trace.polygons)surface(group,trace,vs,index);
+    group.name=trace.name;
+    if(trace.polygons)surface(group,trace,vs,index,targets);
     else{
-      if(trace.mode.includes("lines"))line(group,vs,color,false,3);
+      if(trace.mode.includes("lines")&&vs.length>1)targets.push(line(group,vs,color,false,3));
       if(trace.mode.includes("markers"))vs.forEach((v,i)=>{
         const dot=new T.Mesh(new T.SphereGeometry(.022,12,10),new T.MeshBasicMaterial({color}));
-        dot.position.copy(v);dot.userData.text=trace.name+" ("+trace.points[i].map(x=>Number(x.toFixed(3)).toLocaleString("de-DE")).join(" | ")+")";
-        group.add(dot);markers.push(dot);
+        dot.position.copy(v);
+        group.add(dot);targets.push(dot);
         if(vs.length===1){
           const name=trace.name.replace(/^(Punkt|Lotfuß) /,"");
           label(group,name,v,.14,true);
@@ -146,17 +156,40 @@ function render(data){
     swatch.style.backgroundColor=trace.colors?.[0]||color;
     button.prepend(swatch);
     button.setAttribute("aria-pressed","true");
-    button.onclick=()=>{group.visible=!group.visible;button.setAttribute("aria-pressed",String(group.visible));draw();};
+    button.onclick=()=>{clearPick();group.visible=!group.visible;button.setAttribute("aria-pressed",String(group.visible));draw();};
     legend.append(button);
   });
   const ray=new T.Raycaster();
-  canvas.onpointermove=ev=>{
-    if(ev.buttons){coords.textContent="";return;}
+  function pick(ev){
     const box=canvas.getBoundingClientRect();
     ray.setFromCamera({x:2*(ev.clientX-box.left)/box.width-1,y:1-2*(ev.clientY-box.top)/box.height},camera);
-    coords.textContent=ray.intersectObjects(markers.filter(o=>o.parent.visible))[0]?.object.userData.text||"";
+    ray.params.Line2={threshold:ev.pointerType==="mouse"?5:12};
+    const hit=ray.intersectObjects(targets.filter(o=>o.parent.visible),false)[0];
+    if(!hit){clearPick();return;}
+    // For thick strokes point is on the viewing ray; pointOnLine lies on the actual segment.
+    const point=hit.pointOnLine ?? (hit.object.geometry.type==="SphereGeometry"?hit.object.position:hit.point);
+    const xyz=point.clone().multiplyScalar(span/2).add(mid).toArray();
+    coords.textContent=hit.object.parent.name+" ("+xyz.map(v=>Number(v.toFixed(3)).toLocaleString("de-DE")).join(" | ")+")";
+    indicator.position.copy(point);indicator.visible=true;draw();
+  }
+  let press=null;
+  canvas.onpointerdown=ev=>{
+    if(!ev.isPrimary){if(press)press.moved=true;return;}
+    press={id:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:false};
   };
-  canvas.onpointerleave=()=>{coords.textContent="";};
+  canvas.onpointermove=ev=>{
+    if(press){
+      if(Math.hypot(ev.clientX-press.x,ev.clientY-press.y)>5)press.moved=true;
+    }else if(ev.pointerType==="mouse"&&!ev.buttons)pick(ev);
+  };
+  canvas.onpointerup=ev=>{
+    if(press?.id!==ev.pointerId)return;
+    const tap=!press.moved&&ev.button===0&&Math.hypot(ev.clientX-press.x,ev.clientY-press.y)<=5;
+    press=null;
+    if(tap)pick(ev);
+  };
+  canvas.onpointercancel=()=>{press=null;clearPick();};
+  canvas.onpointerleave=ev=>{if(ev.pointerType==="mouse"&&!press)clearPick();};
   if(revision!==data.revision){home();revision=data.revision;}
   resize();
 }
