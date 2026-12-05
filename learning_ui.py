@@ -66,6 +66,12 @@ def note_form(topic, mode, seed, reference=None):
             st.text(st.session_state[key])
 
 
+def journal_from_tracker(item):
+    st.session_state["journal_edit"] = dict(topic=item["topic"], category=item["category"],
+        source=f"App · {item['mode']} · Variante {item['seed']}", attempt=item["note"])
+    st.session_state["page"] = "Fehlerbuch"
+
+
 def tracker():
     st.title("Fehler-Tracker")
     if not local_tracker():
@@ -93,6 +99,8 @@ def tracker():
             st.write(item["category"] + (" · erledigt" if item["done"] else " · offen"))
             if item["note"]:
                 st.text(item["note"])
+            st.button("Ins Fehlerbuch übernehmen", key=f"journal:{topic}:{mode}:{seed}",
+                      on_click=journal_from_tracker, args=(item,))
             if st.button("Aufgabe erneut lösen", key=f"retry:{topic}:{mode}:{seed}"):
                 st.session_state["retry"] = (topic, mode, seed)
                 st.rerun()

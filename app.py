@@ -10,6 +10,7 @@ from aufgabenarten import MIX
 from lesson_screen import mixed_lesson
 from vertiefung import FACH, TRANSFERAUSWAHL, UEBUNGEN, build as build_extra
 from aufgabenserien import TITEL as SERIEN, build as build_series
+from fehlerbuch import show as show_journal
 from wochenplan import show as show_plan
 from catalog import ACTIVE
 from curriculum import PLAN, BASE
@@ -65,7 +66,7 @@ if "retry" in st.session_state:
         st.session_state[f"seed_{mode}"] = seed
         st.session_state[f"reveal_{mode}"] = False
 
-page = st.sidebar.radio("Navigation", ["Inhaltsverzeichnis","Transferaufgaben","Mehrteilige Aufgaben","Lernplan",TOOLS,TRACKER],key="page")
+page = st.sidebar.radio("Navigation", ["Inhaltsverzeichnis","Transferaufgaben","Mehrteilige Aufgaben","Lernplan",TOOLS,TRACKER,"Fehlerbuch"],key="page")
 if page == "Mehrteilige Aufgaben":
     group = st.sidebar.selectbox("Fachgebiet", list(FACH), format_func=FACH.get, key="serie_group")
     course_lesson(FACH[group], SERIEN[group], build_series)
@@ -84,6 +85,9 @@ if page == "Transferaufgaben":
     topic = st.sidebar.selectbox("Aufgabe", TRANSFERAUSWAHL[group], key=f"transferfall:{group}")
     st.subheader(topic)
     course_lesson(FACH[group], topic, build_extra, show_title=False)
+    st.stop()
+if page == "Fehlerbuch":
+    show_journal()
     st.stop()
 if page == TRACKER:
     tracker()
