@@ -172,9 +172,13 @@ def generate(topic,mode,seed):
     rng=Random(seed)
     aid=mode==AID
     a,b=(s.Integer(rng.randint(2,8 if aid else 4)) for _ in range(2))
-    for regular,transfer,model in FAMILIEN.values():
+    for unit,(regular,transfer,model) in FAMILIEN.items():
         if topic in (regular,transfer):
             if model is kontrolle and not aid:
                 b=s.Integer(2)
-            return model(a,b,topic==transfer,aid)
+            task = model(a,b,topic==transfer,aid)
+            if topic == transfer and rng.randrange(3) == 0:
+                from perspektivwechsel import transferfrage
+                transferfrage(task,unit,a,b,rng.choice([0,1]))
+            return task
     raise ValueError(topic)

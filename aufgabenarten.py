@@ -79,6 +79,9 @@ def build(unit, mode, seed):
         )
     prompt, marks, why, calculation = task.parts[0]
     task.parts[0] = (prompt, marks, why, setup_rows(unit, b) + "\n" + calculation)
+    if kind == 0 and unit in ("1.15", "2.5", "3.5") and rng.randrange(2) == 0:
+        from perspektivwechsel import wechsel
+        wechsel(task, unit, a, b, rng.choice([0, 1]))
     if unit.startswith("2."):
         task.visual = RaumModell(unit,int(a),int(b),kind,int(candidate) if candidate is not None else None)
         return task

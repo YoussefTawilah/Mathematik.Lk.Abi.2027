@@ -159,4 +159,7 @@ def build(topic, mode, seed):
             task.ask("Drei gemeldete Teile werden aus dem Modell der zweiten Charge unabhängig mit Zurücklegen ausgewählt. Bestimmen Sie die Wahrscheinlichkeit, dass mindestens ein Teil defekt ist.", 3,
                      "Die Auswahl umfasst ausschließlich gemeldete Teile. Verwende deshalb den Anteil defekter Teile unter den Meldungen. Im Gegenereignis sind alle drei Teile intakt.",
                      rf"p={L(prob)}\quad P(0)=(1-{L(prob)})^3={L(1-result)}\quad P(X\ge1)=1-{L(1-result)}={L(result)}\approx {float(100*result):.2f}\,\%")
+    if transfer and rng.randrange(3)==0:
+        from perspektivwechsel import transferfrage
+        transferfrage(task, {"1":"becken","2":"leitung","3":"signal"}[group], a,b,offset)
     return task
