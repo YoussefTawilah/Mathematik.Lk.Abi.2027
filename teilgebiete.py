@@ -122,7 +122,8 @@ def build(number, mode, seed):
                 else "Skizzieren Sie den Ableitungsgraphen.",
                 4,
                 "Die Funktion steigt außerhalb der beiden Extremstellen und fällt dazwischen. Die Ableitung wechselt dort ihr Vorzeichen und hat am Wendepunkt ein Minimum.",
-                rf"H({b - 1}|{k + 2 * a}),\quad T({b + 1}|{k - 2 * a}),\quad W({b}|{k})",
+                rf"H({b - 1}|{k + 2 * a}),\quad T({b + 1}|{k - 2 * a}),\quad W({b}|{k})"
+                if reverse else rf"f'({b-1})=0,\quad f'({b+1})=0,\quad S_{{f'}}=({b},{-3*a}),\quad f'(x)<0\ \text{{für }}{b-1}<x<{b+1}",
             )
         elif number == "1.4.9":
             m = d.subs(X, b)
@@ -277,7 +278,9 @@ def probability_task(number, a, b, k, seed):
                 "Zeichnen Sie ein Baumdiagramm mit A in der ersten Stufe und B in der zweiten. Beschriften Sie auch die Gegenäste.",
                 4,
                 "Die erste Stufe verwendet die Gesamtzahl. In der zweiten wird durch die jeweilige Gruppengröße geteilt. Die Gegenäste ergänzen jeweils auf eins.",
-                rf"P(A)={L((a + overlap) / size)},\quad P(B|A)={L(overlap / (a + overlap))},\quad P(B|\bar A)={L(b / (b + k))}",
+                rf"P(A)=\frac{{{a+overlap}}}{{{size}}},\quad P(\bar A)=\frac{{{b+k}}}{{{size}}},\quad "
+                rf"P(B|A)=\frac{{{overlap}}}{{{a+overlap}}},\quad P(\bar B|A)=\frac{{{a}}}{{{a+overlap}}},\quad "
+                rf"P(B|\bar A)=\frac{{{b}}}{{{b+k}}},\quad P(\bar B|\bar A)=\frac{{{k}}}{{{b+k}}}",
             )
         else:
             q(

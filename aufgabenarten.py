@@ -410,7 +410,7 @@ def geometry_models(unit, a, b):
             "Ziehe die erste Stützkoordinate ab und teile durch den Geradenparameter.",
         ),
         "2.3": (
-            rf"E:x+t y+z={b},\quad P=(0,1,y_P)\in E",
+            rf"E:x+t y+z={b},\quad P=(0,1,z_P)\in E",
             "den Ebenenkoeffizienten",
             "die dritte Koordinate von P",
             b - t,
